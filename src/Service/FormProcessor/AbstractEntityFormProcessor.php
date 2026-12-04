@@ -56,6 +56,18 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
         );
     }
 
+    /**
+     * The entity whose id is `$id`, submitted in code (`submitValues()`).
+     *
+     * @param array<string, mixed> $values
+     *
+     * @throws NotFoundHttpException when there is no such entity
+     */
+    public function submitValuesFor(string $id, array $values): FormInterface
+    {
+        return $this->submitValues($this->findEntity($id), $values);
+    }
+
     public function handleSubmission(Request $request): FormInterface
     {
         $id = $request->attributes->get(self::ROUTE_PARAM_ID);
@@ -65,6 +77,16 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
             return parent::handleSubmission($request);
         }
 
+        return $this->handleSubmissionWithData($request, $this->findEntity((string) $id));
+    }
+
+    /**
+     * The entity the form edits, by its id, found by the form's `data_class`.
+     *
+     * @throws NotFoundHttpException when there is no such entity
+     */
+    private function findEntity(string $id): object
+    {
         $entityClass = $this->formFactory->createBuilder(static::getFormClass())->getDataClass();
         $entity = $entityClass ? $this->entityManager->getRepository($entityClass)->find($id) : null;
 
@@ -72,7 +94,7 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
             throw new NotFoundHttpException(($entityClass ?? static::getFormClass()).' not found: '.$id);
         }
 
-        return $this->handleSubmissionWithData($request, $entity);
+        return $entity;
     }
 
     public function onValid(FormInterface $form): void

@@ -195,6 +195,25 @@ abstract class AbstractFormProcessor implements ResetInterface
         return $form;
     }
 
+    /**
+     * A submission made in code — an agent's call, run on the server as the
+     * user —: the values handed to the form as a post would hand them, then
+     * processed as one, its checks, its validation and its saving the same.
+     * Only the fields given change. No token: no page sent it, there is no
+     * other site's page to tell it from.
+     *
+     * @param array<string, mixed> $values
+     */
+    public function submitValues(mixed $data, array $values): FormInterface
+    {
+        $form = $this->createForm($data, ['csrf_protection' => false]);
+        $form->submit($values, false);
+
+        $this->processSubmittedForm($form);
+
+        return $form;
+    }
+
     public function handleSubmissionResponse(Request $request, $data = null): ?Response
     {
         if (! $request->isMethod(Request::METHOD_POST)) {
