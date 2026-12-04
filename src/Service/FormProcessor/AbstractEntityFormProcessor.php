@@ -2,6 +2,7 @@
 
 namespace Wexample\SymfonyForms\Service\FormProcessor;
 
+use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -88,7 +89,13 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
     private function findEntity(string $id): object
     {
         $entityClass = $this->formFactory->createBuilder(static::getFormClass())->getDataClass();
-        $entity = $entityClass ? $this->entityManager->getRepository($entityClass)->find($id) : null;
+
+        try {
+            $entity = $entityClass ? $this->entityManager->getRepository($entityClass)->find($id) : null;
+        } catch (ConversionException) {
+            // An id of another shape than the entity's — a word where a uuid is: no such entity.
+            $entity = null;
+        }
 
         if (! $entity) {
             throw new NotFoundHttpException(($entityClass ?? static::getFormClass()).' not found: '.$id);
