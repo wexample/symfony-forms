@@ -1,6 +1,6 @@
 # symfony_forms
 
-Version: 20.0.2
+Version: 21.0.0
 
 Forms management for Symfony design system
 
