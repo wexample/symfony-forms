@@ -839,7 +839,8 @@
         one shows an empty field, and a browser refuses the comma typed in it.
         So the number field is kept for `html5: true`, where Symfony writes and
         reads a point whatever the locale, and a localized number is a text
-        input asking for a decimal keyboard. -#}
+        input asking for a decimal keyboard — which has no steps: only the
+        number field is given them. -#}
     {% set html5_number = (type ?? null) == 'number' %}
     {{ component(
         render_pass,
@@ -856,7 +857,7 @@
             input_attr: block('wex_input_attributes'),
             prefix: prefix,
             suffix: suffix,
-            stepper: form.vars.stepper ?? false
+            stepper: html5_number ? (form.vars.stepper ?? false) : null
         }
     ) }}
 {% endblock %}
