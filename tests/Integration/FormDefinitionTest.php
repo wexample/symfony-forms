@@ -50,10 +50,10 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame('text', $fields['name']['type']);
         $this->assertSame('Ada', $fields['name']['value']);
         $this->assertTrue($fields['name']['required']);
-        $this->assertSame(40, $fields['name']['maxLength']);
+        $this->assertSame(40, $fields['name']['max_length']);
         $this->assertSame('tel', $fields['phone']['type']);
         $this->assertFalse($fields['phone']['required']);
-        $this->assertArrayNotHasKey('maxLength', $fields['phone']);
+        $this->assertArrayNotHasKey('max_length', $fields['phone']);
     }
 
     public function testWhatIsHandedIsAFormOfTheNorm(): void
@@ -114,7 +114,7 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame('tags', $stamps['type']);
         $this->assertSame(['urgent', 'vip'], $stamps['tags']);
         $this->assertSame([['value' => 'late', 'label' => 'late']], $stamps['suggestions']);
-        $this->assertSame('/stamps', $stamps['suggestionsUrl']);
+        $this->assertSame('/stamps', $stamps['suggestions_url']);
         $this->assertSame('cat-straw', $stamps['tone']);
         $this->assertSame('ph:bold/tag', $stamps['glyph']);
         $this->assertArrayNotHasKey('value', $stamps);
@@ -133,8 +133,8 @@ class FormDefinitionTest extends KernelTestCase
         [$type] = $props['fields'];
         $this->assertSame('search_select', $type['type']);
         $this->assertSame('conversation', $type['value']);
-        $this->assertSame('/types', $type['optionsUrl']);
-        $this->assertSame('Conversation', $type['valueLabel']);
+        $this->assertSame('/types', $type['options_url']);
+        $this->assertSame('Conversation', $type['value_label']);
         $this->assertArrayNotHasKey('options', $type);
     }
 
@@ -185,11 +185,11 @@ class FormDefinitionTest extends KernelTestCase
 
         [, $content, $script] = $props['fields'];
         $this->assertSame('code', $content['type']);
-        $this->assertSame('format', $content['languageField']);
-        $this->assertSame(['text' => 'jinja'], $content['languageMap']);
+        $this->assertSame('format', $content['language_field']);
+        $this->assertSame(['text' => 'jinja'], $content['language_map']);
         $this->assertSame(12, $content['rows']);
         $this->assertSame('python', $script['language']);
-        $this->assertArrayNotHasKey('languageField', $script);
+        $this->assertArrayNotHasKey('language_field', $script);
     }
 
     public function testASwitchACheckboxAndANumberAreHandedAsTheirKinds(): void

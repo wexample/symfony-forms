@@ -19,7 +19,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  *
  * Shown and hidden as the other one changes, without saving; hidden, the
  * field is sent empty — whatever it held is dropped. The definition carries
- * it (`visibleWhen`), the twig theme on the field's row. The server still
+ * it (`visible_when`), the twig theme on the field's row. The server still
  * reads what is sent as it would: it is not told the field was hidden.
  */
 class VisibleWhenTypeExtension extends AbstractTypeExtension

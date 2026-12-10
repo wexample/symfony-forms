@@ -79,7 +79,7 @@ class CollectionInputTest extends KernelTestCase
         $this->assertSame(['{"a": 1}'], $property['items']);
         $this->assertSame('{"name": ""}', $property['template']);
         $this->assertArrayNotHasKey('value', $property);
-        $this->assertSame(['number', ['3', '5'], true, false], [$limits['entry']['type'], $limits['items'], $limits['allowAdd'], $limits['allowDelete']]);
+        $this->assertSame(['number', ['3', '5'], true, false], [$limits['entry']['type'], $limits['items'], $limits['allow_add'], $limits['allow_delete']]);
     }
 
     private function form(array $data)

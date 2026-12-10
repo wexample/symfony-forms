@@ -27,16 +27,18 @@
 
 {#- A control HTML cannot freeze — a select, a radio group, a switch, a file
     field — shown as the value it holds, in a field that is read and not
-    written. It carries no `name`, so nothing of it reaches the server at all. -#}
+    written (`frozen`): its name no control's, so nothing of it reaches the
+    server at all. -#}
 {% block wex_frozen_value_widget %}
     {{ component(
         render_pass,
         '@WexampleSymfonyDesignSystemBundle/components/form/text-input',
         {
+            name: full_name,
             id: id,
             label: frozen_label,
             value: frozen_value,
-            input_attr: 'readonly aria-readonly="true"'
+            frozen: true
         }
     ) }}
 {% endblock %}
@@ -418,7 +420,7 @@
                 name: full_name,
                 id: id,
                 label: label_value,
-                items: items,
+                drawn_items: items,
                 prototype: allow_add and form.vars.prototype is defined ? form_widget(form.vars.prototype) : null,
                 prototype_name: form.vars.prototype_name,
                 allow_add: allow_add,
@@ -553,7 +555,7 @@
                 placeholder: placeholder_value,
                 required: required,
                 multiple: form.vars.multiple ?? false,
-                selected: value,
+                value: value,
                 choices: normalized_choices,
                 options_url: form.vars.options_url ?? null
             }

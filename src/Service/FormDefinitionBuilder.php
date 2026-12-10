@@ -24,7 +24,7 @@ use Wexample\SymfonyTranslations\Translation\Translator;
  *   action: '/_forms/submit/step_title_form/entity/__id__',
  *   method: 'POST',
  *   token: { name: '_token', value: '…' },
- *   fields: [{ type: 'text', name: 'title', label: 'Title', required: true, maxLength: 255, value: 'Intro' }]
+ *   fields: [{ type: 'text', name: 'title', label: 'Title', required: true, max_length: 255, value: 'Intro' }]
  * }
  * ```
  *
@@ -124,8 +124,8 @@ class FormDefinitionBuilder
             'help' => $this->buildHelp($field),
             'placeholder' => $this->buildPlaceholder($field),
             'required' => (bool) ($vars['required'] ?? false),
-            'minLength' => isset($attr['minlength']) ? (int) $attr['minlength'] : null,
-            'maxLength' => isset($attr['maxlength']) ? (int) $attr['maxlength'] : null,
+            'min_length' => isset($attr['minlength']) ? (int) $attr['minlength'] : null,
+            'max_length' => isset($attr['maxlength']) ? (int) $attr['maxlength'] : null,
             'pattern' => isset($attr['pattern']) ? (string) $attr['pattern'] : null,
             // What the norm holds as a value: a text. A list — a choice of
             // several — or a record goes as nothing, the field starting empty.
@@ -134,7 +134,7 @@ class FormDefinitionBuilder
 
         // Shown only for some values of another field (VisibleWhenTypeExtension).
         if (! empty($vars['visible_when'])) {
-            $built['visibleWhen'] = $vars['visible_when'];
+            $built['visible_when'] = $vars['visible_when'];
         }
 
         // The whole line among columns, as its row says (`row_attr`).
@@ -173,7 +173,7 @@ class FormDefinitionBuilder
             }
 
             if (! empty($vars['suggestions_url'])) {
-                $built['suggestionsUrl'] = (string) $vars['suggestions_url'];
+                $built['suggestions_url'] = (string) $vars['suggestions_url'];
             }
 
             if (! empty($vars['glyph'])) {
@@ -189,11 +189,11 @@ class FormDefinitionBuilder
             }
 
             if (! empty($vars['options_url'])) {
-                $built['optionsUrl'] = (string) $vars['options_url'];
+                $built['options_url'] = (string) $vars['options_url'];
             }
 
             if (null !== ($vars['value_label'] ?? null)) {
-                $built['valueLabel'] = (string) $vars['value_label'];
+                $built['value_label'] = (string) $vars['value_label'];
             }
         }
 
@@ -209,11 +209,11 @@ class FormDefinitionBuilder
             $prefix = ($field->parent?->vars['id'] ?? '').'_';
 
             if ('' !== $source && str_starts_with($source, $prefix)) {
-                $built['languageField'] = substr($source, strlen($prefix));
+                $built['language_field'] = substr($source, strlen($prefix));
             }
 
             if (! empty($vars['language_map'])) {
-                $built['languageMap'] = array_map('strval', $vars['language_map']);
+                $built['language_map'] = array_map('strval', $vars['language_map']);
             }
 
             if (isset($attr['rows'])) {
@@ -278,7 +278,7 @@ class FormDefinitionBuilder
 
             // Its options read again when a field they follow changes.
             if (! empty($vars['options_url'])) {
-                $built['optionsUrl'] = (string) $vars['options_url'];
+                $built['options_url'] = (string) $vars['options_url'];
             }
         }
 
@@ -307,8 +307,8 @@ class FormDefinitionBuilder
                 fn (FormView $child): mixed => self::valueOf($this->buildField($child)),
                 $field->children,
             )),
-            'allowAdd' => (bool) ($vars['allow_add'] ?? false),
-            'allowDelete' => (bool) ($vars['allow_delete'] ?? false),
+            'allow_add' => (bool) ($vars['allow_add'] ?? false),
+            'allow_delete' => (bool) ($vars['allow_delete'] ?? false),
         ];
 
         if (null !== ($vars['template'] ?? null)) {
