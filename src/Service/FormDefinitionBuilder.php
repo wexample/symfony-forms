@@ -282,6 +282,20 @@ class FormDefinitionBuilder
             }
         }
 
+        // A few shown at once, in one list: a group's options laid among the
+        // others (`radio_input.schema.json`), as the form theme lays them.
+        if ('radio' === $kind) {
+            $built['choices'] = [];
+
+            foreach ($this->buildChoices($vars['choices'] ?? [], $vars['choice_translation_domain'] ?? $vars['translation_domain'] ?? null) as $choice) {
+                array_push($built['choices'], ...($choice['options'] ?? [$choice]));
+            }
+
+            if (! empty($vars['segmented'])) {
+                $built['segmented'] = true;
+            }
+        }
+
         return $built;
     }
 

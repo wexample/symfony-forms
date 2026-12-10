@@ -909,17 +909,13 @@
         ? label_key
         : label_key|trans(form.vars.label_translation_parameters ?? {}, form.vars.translation_domain)
     %}
+    {#- Radios are a few shown at once, in one list (`radio_input.schema.json`):
+        a group's options laid among the others, its name dropped. -#}
     {% set normalized_choices = [] %}
     {% for choice in form.vars.choices %}
-        {% if choice.choices is defined %}
-            {% set group = {'label': choice.label, 'options': []} %}
-            {% for option in choice.choices %}
-                {% set group = group|merge({'options': group.options|merge([{'value': option.value, 'label': option.label}])}) %}
-            {% endfor %}
-            {% set normalized_choices = normalized_choices|merge([group]) %}
-        {% else %}
-            {% set normalized_choices = normalized_choices|merge([{'value': choice.value, 'label': choice.label}]) %}
-        {% endif %}
+        {% for option in choice.choices ?? [choice] %}
+            {% set normalized_choices = normalized_choices|merge([{'value': option.value, 'label': option.label}]) %}
+        {% endfor %}
     {% endfor %}
     {% if form.vars.disabled ?? false %}
         {% set frozen_label = label_value %}
