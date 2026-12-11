@@ -29,6 +29,11 @@ class OpenFieldExtension extends AbstractFieldExtension
         return 'open';
     }
 
+    public function getPlace(): string
+    {
+        return self::PLACE_END;
+    }
+
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setRequired('url');

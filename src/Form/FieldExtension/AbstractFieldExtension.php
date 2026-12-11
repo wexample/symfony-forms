@@ -18,6 +18,11 @@ abstract class AbstractFieldExtension implements FieldExtensionInterface
         return null;
     }
 
+    public function getPlace(): string
+    {
+        return self::PLACE_FOOTER;
+    }
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
     }

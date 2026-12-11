@@ -22,7 +22,8 @@ use Wexample\SymfonyForms\Form\FieldExtension\ValuedFieldExtensionInterface;
  * kind (`extensions`, by name — FieldExtensionInterface): checked against
  * what each extension takes, handed to the form's building, and to the view
  * twice — `extensions` as the definition carries it, `extensions_drawn` as
- * the drawn field's components are given it.
+ * the drawn field's components are given it, with where each stands
+ * (`extension_places`).
  */
 class FieldExtensionsTypeExtension extends AbstractTypeExtension
 {
@@ -140,15 +141,20 @@ class FieldExtensionsTypeExtension extends AbstractTypeExtension
     {
         $view->vars[self::OPTION] = [];
         $view->vars[self::OPTION.'_drawn'] = [];
+        // Where each drawn one stands around the control (getPlace()).
+        $view->vars['extension_places'] = [];
 
         foreach ($options[self::OPTION] as $name => $config) {
             $this->extensions[$name]->buildView($view, $form, $config);
             $definition = $this->extensions[$name]->buildDefinition($config, $form);
             $view->vars[self::OPTION][$name] = $definition;
-            $drawn = $this->extensions[$name]->buildDrawn($definition, $form);
+            // A field that is read and not written draws none: nothing of it
+            // is to be acted on.
+            $drawn = $form->isDisabled() ? [] : $this->extensions[$name]->buildDrawn($definition, $form);
 
             if ([] !== $drawn) {
                 $view->vars[self::OPTION.'_drawn'][$name] = $drawn;
+                $view->vars['extension_places'][$name] = $this->extensions[$name]->getPlace();
             }
         }
     }

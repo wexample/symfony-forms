@@ -75,12 +75,6 @@
     {% elseif required_mode == 'optional' and (required is not defined or not required) %}
         {% set row_classes = row_classes ~ ' is-optional' %}
     {% endif %}
-    {#- What is attached to the field whatever its kind (`extensions`): the
-        row says so, and draws each under the control. -#}
-    {% set field_extensions = form.vars.disabled ?? false ? {} : (form.vars.extensions_drawn ?? {}) %}
-    {% if field_extensions is not empty %}
-        {% set row_classes = row_classes ~ ' field-extended' %}
-    {% endif %}
     {% set row_attr = row_attr|merge({ class: row_classes|trim }) %}
     {#- Shown only for some values of another field (VisibleWhenTypeExtension):
         the loader's form shows and hides the row, and empties it hidden. -#}
@@ -89,20 +83,12 @@
     {% endif %}
     {% set attr = row_attr %}
     <div {{ block('attributes')|raw }}>
+        {#- The widget draws the field whole, what extends it with it
+            (`extensions_drawn`, handed to its component). -#}
         {{ form_widget(form) }}
-        {{ block('wex_field_extensions') }}
         {{ form_errors(form) }}
         {{ form_help(form) }}
     </div>
-{% endblock %}
-
-{#- Each extension's component, the design system's or the application's
-    (`components/form/extension/<name>`), beside the control it reaches by
-    its id. -#}
-{% block wex_field_extensions %}
-    {% for extension_name, extension in field_extensions %}
-        {{ vue(render_pass, '@WexampleSymfonyDesignSystemBundle/components/form/extension/' ~ extension_name, extension|merge({ target: id })) }}
-    {% endfor %}
 {% endblock %}
 
 {#- A submit kept for the foot (`in_footer`) is left out of the body:
@@ -184,7 +170,9 @@
             value: value,
             input_attr: block('wex_input_attributes'),
             prefix: prefix,
-            suffix: suffix
+            suffix: suffix,
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -220,7 +208,9 @@
             placeholder: frozen ? null : placeholder_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -259,7 +249,9 @@
             rows: form.vars.rows ?? null,
             max_rows: form.vars.max_rows ?? null,
             auto_resize: form.vars.auto_resize ?? false,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -302,7 +294,9 @@
                 label: label_value,
                 placeholder: placeholder_value,
                 required: required,
-                value: value
+                value: value,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -347,7 +341,9 @@
                 suggestions: form.vars.suggestions,
                 suggestions_url: form.vars.suggestions_url,
                 tone: form.vars.tone,
-                glyph: form.vars.glyph
+                glyph: form.vars.glyph,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -383,7 +379,9 @@
                 required: required,
                 pairs: pairs,
                 key_placeholder: form.vars.key_placeholder,
-                value_placeholder: form.vars.value_placeholder
+                value_placeholder: form.vars.value_placeholder,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -424,7 +422,9 @@
                 prototype: allow_add and form.vars.prototype is defined ? form_widget(form.vars.prototype) : null,
                 prototype_name: form.vars.prototype_name,
                 allow_add: allow_add,
-                allow_delete: allow_delete
+                allow_delete: allow_delete,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -459,7 +459,9 @@
                 label: label_value,
                 required: required,
                 value: value,
-                swatches: form.vars.swatches
+                swatches: form.vars.swatches,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -502,7 +504,9 @@
                 value: value,
                 value_label: form.vars.value_label,
                 options: form.vars.options,
-                options_url: form.vars.options_url
+                options_url: form.vars.options_url,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -557,7 +561,9 @@
                 multiple: form.vars.multiple ?? false,
                 value: value,
                 choices: normalized_choices,
-                options_url: form.vars.options_url ?? null
+                options_url: form.vars.options_url ?? null,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -591,7 +597,9 @@
                 value: value,
                 length: length,
                 alphanumeric: alphanumeric,
-                auto_submit: auto_submit
+                auto_submit: auto_submit,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -644,7 +652,9 @@
             label: label_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -671,7 +681,9 @@
             label: label_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -698,7 +710,9 @@
             label: label_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -729,7 +743,9 @@
                 label: label_value,
                 required: required,
                 multiple: form.vars.multiple ?? false,
-                accept: attr.accept ?? null
+                accept: attr.accept ?? null,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -766,7 +782,9 @@
             placeholder: frozen ? null : placeholder_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -802,7 +820,9 @@
             placeholder: frozen ? null : placeholder_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -857,7 +877,9 @@
             input_attr: block('wex_input_attributes'),
             prefix: prefix,
             suffix: suffix,
-            stepper: html5_number ? (form.vars.stepper ?? false) : null
+            stepper: html5_number ? (form.vars.stepper ?? false) : null,
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -893,7 +915,9 @@
             placeholder: frozen ? null : placeholder_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}
@@ -933,7 +957,9 @@
                 required: required,
                 value: value,
                 choices: normalized_choices,
-                segmented: form.vars.segmented ?? false
+                segmented: form.vars.segmented ?? false,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -969,7 +995,9 @@
                 label: label_value,
                 required: required,
                 checked: form.vars.checked ?? false,
-                value: form.vars.value ?? '1'
+                value: form.vars.value ?? '1',
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -1004,7 +1032,9 @@
                 label: label_value,
                 required: required,
                 checked: form.vars.checked ?? false,
-                value: form.vars.value ?? '1'
+                value: form.vars.value ?? '1',
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -1044,7 +1074,9 @@
                 min: form.vars.min,
                 max: form.vars.max,
                 step: form.vars.step,
-                suffix: suffix
+                suffix: suffix,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
             }
         ) }}
     {% endif %}
@@ -1072,7 +1104,9 @@
             label: label_value,
             required: frozen ? false : required,
             value: value,
-            input_attr: block('wex_input_attributes')
+            input_attr: block('wex_input_attributes'),
+            extensions: (extensions_drawn ?? {}) ?: null,
+            extension_places: (extension_places ?? {}) ?: null
         }
     ) }}
 {% endblock %}

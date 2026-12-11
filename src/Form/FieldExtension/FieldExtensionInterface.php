@@ -22,8 +22,25 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 interface FieldExtensionInterface
 {
+    /** Under the control, a strip of the field's frame. */
+    public const string PLACE_FOOTER = 'footer';
+
+    /** At the end of the control, on its line: a button acting on the value. */
+    public const string PLACE_END = 'end';
+
+    /** Above the control, outside its frame. */
+    public const string PLACE_HEADER = 'header';
+
     /** The name the field, the norm and the design system know it by. */
     public static function getName(): string;
+
+    /**
+     * Where it stands around the control, one of the PLACE_* — what the drawn
+     * field's base is told (`extension_places`), the design system's own
+     * registry saying the same of a field drawn in the browser
+     * (FieldExtensionsHelper.ts).
+     */
+    public function getPlace(): string;
 
     /** What it takes, as the norm's `extension_<name>.schema.json` says. */
     public function configureOptions(OptionsResolver $resolver): void;
