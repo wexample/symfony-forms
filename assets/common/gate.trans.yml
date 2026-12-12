@@ -7,67 +7,67 @@ fr:
   field_required: Ce champ est requis pour continuer.
 
 zh:
-  complete_to_continue: 请填写高亮的字段以继续。
+  complete_to_continue: 请填写标记的字段以继续。
   field_required: 此字段是继续所必需的。
 
 ar:
-  complete_to_continue: 'املأ الحقول المميزة للمتابعة.'
-  field_required: 'هذا الحقل مطلوب للمتابعة.'
+  complete_to_continue: 'املأ الحقول المحددة للاستمرار.'
+  field_required: 'هذا الحقل مطلوب للاستمرار.'
 
 hi:
-  complete_to_continue: 'जारी रखने के लिए हाइलाइट किए गए फील्ड भरें।'
-  field_required: 'जारी रखने के लिए यह फील्ड आवश्यक है।'
+  complete_to_continue: 'जारी रखने के लिए संकेतित फ़ील्ड भरें।'
+  field_required: 'जारी रखने के लिए यह फ़ील्ड आवश्यक है।'
 
 he:
-  complete_to_continue: 'מלא את השדות המודגשים כדי להמשיך.'
-  field_required: 'שדה זה נדרש כדי להמשיך.'
+  complete_to_continue: 'מלאו את השדות המסומנים כדי להמשיך.'
+  field_required: 'שדה זה נדרש להמשך.'
 
 fa:
-  complete_to_continue: 'فیلدهای هایلایت شده را پر کنید تا ادامه دهید.'
-  field_required: 'این فیلد برای ادامه لازم است.'
+  complete_to_continue: 'فیلدهای علامت‌گذاری شده را پر کنید تا ادامه دهید.'
+  field_required: 'این فیلد برای ادامه الزامی است.'
 
 ur:
-  complete_to_continue: 'جاری رکھنے کے لیے نمایاں کردہ خانوں کو بھریں۔'
+  complete_to_continue: 'جاری رکھنے کے لیے نشان زدہ خانوں کو پُر کریں۔'
   field_required: 'جاری رکھنے کے لیے یہ خانہ ضروری ہے۔'
 
 ja:
-  complete_to_continue: 続行するには、ハイライトされたフィールドに入力してください。
-  field_required: このフィールドは続行するために必要です。
+  complete_to_continue: 続行するには、マークされたフィールドを入力してください。
+  field_required: このフィールドは続行するために必須です。
 
 ko:
-  complete_to_continue: '계속하려면 강조된 필드를 입력하세요.'
+  complete_to_continue: '계속하려면 표시된 필드를 채워주세요.'
   field_required: '계속하려면 이 필드가 필요합니다.'
 
 bn:
-  complete_to_continue: 'অগ্রসর হতে হাইলাইট করা ক্ষেত্রগুলো পূরণ করুন।'
+  complete_to_continue: 'অগ্রসর হতে preencher করা প্রয়োজন এমন ক্ষেত্রগুলি পূরণ করুন।'
   field_required: 'অগ্রসর হতে এই ক্ষেত্রটি আবশ্যক।'
 
 th:
-  complete_to_continue: กรอกข้อมูลในฟิลด์ที่เน้นเพื่อดำเนินการต่อ
+  complete_to_continue: กรุณากรอกข้อมูลในฟิลด์ที่ระบุเพื่อดำเนินการต่อ
   field_required: ฟิลด์นี้จำเป็นต้องกรอกเพื่อดำเนินการต่อ
 
 de:
-  complete_to_continue: 'Füllen Sie die hervorgehobenen Felder aus, um fortzufahren.'
+  complete_to_continue: 'Füllen Sie die markierten Felder aus, um fortzufahren.'
   field_required: 'Dieses Feld ist erforderlich, um fortzufahren.'
 
 fi:
-  complete_to_continue: 'Täytä korostetut kentät jatkaaksesi.'
+  complete_to_continue: 'Täytä merkitsevät kentät jatkaaksesi.'
   field_required: 'Tämä kenttä on pakollinen jatkaaksesi.'
 
 ru:
-  complete_to_continue: 'Заполните выделенные поля, чтобы продолжить.'
-  field_required: 'Это поле обязательно для продолжения.'
+  complete_to_continue: 'Заполните отмеченные поля, чтобы продолжить.'
+  field_required: 'Это поле обязательно для заполнения, чтобы продолжить.'
 
 pl:
   complete_to_continue: 'Wypełnij zaznaczone pola, aby kontynuować.'
   field_required: 'To pole jest wymagane, aby kontynuować.'
 
 es:
-  complete_to_continue: 'Complete los campos resaltados para continuar.'
+  complete_to_continue: 'Complete los campos marcados para continuar.'
   field_required: 'Este campo es obligatorio para continuar.'
 
 it:
-  complete_to_continue: 'Compila i campi evidenziati per continuare.'
+  complete_to_continue: 'Compila i campi contrassegnati per continuare.'
   field_required: 'Questo campo è obbligatorio per continuare.'
 
 pt_BR:
@@ -75,15 +75,15 @@ pt_BR:
   field_required: 'Este campo é obrigatório para continuar.'
 
 tr:
-  complete_to_continue: 'Devam etmek için vurgulanan alanları doldurun.'
-  field_required: 'Devam etmek için bu alan gereklidir.'
+  complete_to_continue: 'Devam etmek için işaretli alanları doldurun.'
+  field_required: 'Bu alanın doldurulması gerekmektedir.'
 
 vi:
-  complete_to_continue: 'Điền vào các trường được đánh dấu để tiếp tục.'
+  complete_to_continue: 'Vui lòng điền các trường được đánh dấu để tiếp tục.'
   field_required: 'Trường này là bắt buộc để tiếp tục.'
 
 id:
-  complete_to_continue: 'Isi kolom yang disorot untuk melanjutkan.'
+  complete_to_continue: 'Isi kolom yang ditandai untuk melanjutkan.'
   field_required: 'Kolom ini diperlukan untuk melanjutkan.'
 
 nl:
