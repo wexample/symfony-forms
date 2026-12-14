@@ -52,6 +52,20 @@ A text field (and every type built on it: email, tel, url, textarea, password) c
 
 `form_definition_for(form_class, data)` makes the form there, by its processor: for what a layout shows on every page it draws — the title of the record its header names —, no controller making it for each.
 
+## A form in parts
+
+`'section' => '<name>'` on a field puts it in a part of its form. The fields of a part that follow one another are drawn together under its heading — `section.<name>.label` in the form's domain —, and parts that follow one another stand side by side as the room allows, one under the other otherwise (the design system's `form--zones` of `form--section`). A field of no part stays where it is.
+
+```php
+$builder
+    ->add('role', RadioInputType::class)
+    ->add('left', SelectInputType::class, ['section' => 'left'])
+    ->add('left_period', RangeInputType::class, ['section' => 'left', 'visible_when' => ['field' => 'left', 'in' => ['ema', 'sma']]])
+    ->add('right', SelectInputType::class, ['section' => 'right']);
+```
+
+Every way the form is drawn lays it the same (FormSectionHelper): the form theme's rows, `form_definition()` — its `sections`, each field's `section` — and the design system's `dynamic-form`. A part whose fields are all hidden by `visible_when` is hidden with them, by the loader's form and by `dynamic-form` alike.
+
 ## Pairs of words
 
 `KeyValueInputType` edits a record — metadata, headers, parameters —: `['lang' => 'fr']` on the model, a list of pairs in the order written on the field, posted each under its index (`form[field][0][key]`, `form[field][0][value]`). The twig field and the vue one (through `form_definition()`, kind `key_value`, its `pairs`) are the design system's `key-value-input`. Read back, a blank line is dropped and nothing written is `null`; a value without its key or a key written twice is refused with the field's `invalid_message`, never dropped. Values are text: a number or a boolean of the record is read as its text and given back so.

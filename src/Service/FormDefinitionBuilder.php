@@ -7,6 +7,7 @@ use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Wexample\SymfonyForms\Helper\FormSectionHelper;
 use Wexample\SymfonyTranslations\Translation\Translator;
 
 /**
@@ -105,6 +106,17 @@ class FormDefinitionBuilder
             $props['fields'][] = $this->buildField($child);
         }
 
+        // In parts: each named once, in the order they come, its heading
+        // in the form's domain (FormSectionHelper), as the form theme says it.
+        $sections = FormSectionHelper::sectionNames($view);
+
+        if ([] !== $sections) {
+            $props['sections'] = array_map(fn (string $section): array => [
+                'name' => $section,
+                'label' => $this->translate(FormSectionHelper::labelKey($section), [], $vars['translation_domain'] ?? null),
+            ], $sections);
+        }
+
         $this->rendering->validateAgainst($this->schemas->load('form'), $props, sprintf('The form "%s" handed to a vue', $vars['name']));
 
         return $props;
@@ -135,6 +147,11 @@ class FormDefinitionBuilder
         // Shown only for some values of another field (VisibleWhenTypeExtension).
         if (! empty($vars['visible_when'])) {
             $built['visible_when'] = $vars['visible_when'];
+        }
+
+        // The part of the form it stands in (SectionTypeExtension).
+        if (null !== ($vars[FormSectionHelper::OPTION] ?? null)) {
+            $built['section'] = $vars[FormSectionHelper::OPTION];
         }
 
         // The whole line among columns, as its row says (`row_attr`).

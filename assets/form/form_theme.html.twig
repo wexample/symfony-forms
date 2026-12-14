@@ -107,6 +107,42 @@
     {{ form_rest(form) }}
 {% endblock %}
 
+{#- A form in parts (SectionTypeExtension, `section_layout` laid by
+    FormSectionHelper): the fields of a part that follow one another under
+    its heading, parts that follow one another side by side as the room
+    allows — as `form_definition()` hands them and `dynamic-form` draws
+    them. A part whose rows are all hidden (`visible_when`) is hidden by the
+    loader's form. What a template already drew is left out, as the rows of a
+    form in no part are. -#}
+{%- block form_rows -%}
+    {%- if form.vars.section_layout ?? null -%}
+        {%- for item in form.vars.section_layout -%}
+            {%- if item.zones is defined -%}
+                {%- set zones = item.zones|filter(zone => zone.fields|filter(name => not form[name].rendered)|length > 0) -%}
+                {%- if zones|length > 0 -%}
+                    <div class="form--zones">
+                        {%- for zone in zones -%}
+                            {%- set heading = 'section.' ~ zone.name ~ '.label' -%}
+                            <fieldset class="form--section" data-form-section="{{ zone.name }}">
+                                <legend>{{ form.vars.translation_domain is same as(false) ? heading : heading|trans({}, form.vars.translation_domain) }}</legend>
+                                {%- for name in zone.fields -%}
+                                    {%- if not form[name].rendered -%}{{- form_row(form[name]) -}}{%- endif -%}
+                                {%- endfor -%}
+                            </fieldset>
+                        {%- endfor -%}
+                    </div>
+                {%- endif -%}
+            {%- elseif not form[item.field].rendered -%}
+                {{- form_row(form[item.field]) -}}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- else -%}
+        {%- for child in form|filter(child => not child.rendered) -%}
+            {{- form_row(child) -}}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endblock form_rows -%}
+
 {% block form_start %}
     {% set attr = attr|merge({ class: (attr.class ?? '') ~ ' form' }) %}
     {#- Named, when some of its buttons stand at the foot of the modal or the
