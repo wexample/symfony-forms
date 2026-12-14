@@ -260,6 +260,20 @@ class FormDefinitionBuilder
             }
         }
 
+        // A number along a scale: its bounds, its step and the word said after
+        // it, as RangeInputType holds them (`range_input.schema.json`).
+        if ('range' === $kind) {
+            foreach (['min', 'max', 'step'] as $option) {
+                if (isset($vars[$option]) && is_numeric($vars[$option])) {
+                    $built[$option] = $vars[$option] + 0;
+                }
+            }
+
+            if (null !== ($vars['suffix'] ?? null)) {
+                $built['suffix'] = (string) $vars['suffix'];
+            }
+        }
+
         // A colour: the ones it offers (`color_input.schema.json`).
         if ('color' === $kind && ! empty($vars['swatches'])) {
             $built['swatches'] = $vars['swatches'];

@@ -11,6 +11,7 @@ use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Wexample\SymfonyForms\Form\Type\ColorInputType;
 use Wexample\SymfonyForms\Form\Type\KeyValueInputType;
 use Wexample\SymfonyForms\Form\Type\NumberInputType;
+use Wexample\SymfonyForms\Form\Type\RangeInputType;
 use Wexample\SymfonyForms\Form\Type\SearchSelectInputType;
 use Wexample\SymfonyForms\Form\Type\SelectInputType;
 use Wexample\SymfonyForms\Form\Type\SwitchInputType;
@@ -210,6 +211,22 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame(['checkbox', false], [$aggregate['type'], $aggregate['checked']]);
         $this->assertSame(['number', 0, 600, 5, true], [$timeout['type'], $timeout['min'], $timeout['max'], $timeout['step'], $timeout['stepper']]);
         $this->assertSame(['number', 1, '512'], [$tokens['type'], $tokens['step'], $tokens['value']]);
+    }
+
+    public function testARangeIsHandedWithItsBoundsItsStepAndItsUnit(): void
+    {
+        self::bootKernel();
+        $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/indicator'])
+            ->add('period', RangeInputType::class, ['label' => 'Period', 'min' => 2, 'max' => 500, 'step' => 1, 'data' => 20])
+            ->add('factor', RangeInputType::class, ['label' => 'Factor', 'min' => 0.5, 'max' => 4, 'step' => 0.1, 'suffix' => '×', 'required' => false])
+            ->getForm();
+
+        $props = $this->builder()->build($form);
+        $this->rendering()->validateAgainst($this->schemas()->load('form'), $props, 'indicator parameters form');
+
+        [$period, $factor] = $props['fields'];
+        $this->assertSame(['range', 2, 500, 1, '20'], [$period['type'], $period['min'], $period['max'], $period['step'], $period['value']]);
+        $this->assertSame(['range', 0.5, 4, 0.1, '×'], [$factor['type'], $factor['min'], $factor['max'], $factor['step'], $factor['suffix']]);
     }
 
     public function testWhatAFieldIsForIsHandedUnderIt(): void
