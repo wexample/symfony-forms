@@ -64,8 +64,6 @@ $builder
     ->add('right', SelectInputType::class, ['section' => 'right']);
 ```
 
-`'sections_framed' => true` on the form sets each part on a ground and an edge of its own (`form--zones--framed`): for a form standing on the page or in a zone, not in a card already framing it.
-
 Every way the form is drawn lays it the same (FormSectionHelper): the form theme's rows, `form_definition()` — its `sections`, each field's `section` — and the design system's `dynamic-form`. A part whose fields are all hidden by `visible_when` is hidden with them, by the loader's form and by `dynamic-form` alike.
 
 ## Pairs of words

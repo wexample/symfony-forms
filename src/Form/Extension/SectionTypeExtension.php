@@ -25,10 +25,6 @@ use Wexample\SymfonyForms\Helper\FormSectionHelper;
  * (`sections`, each field's `section`) and in the vue drawing it
  * (`dynamic-form`); a part whose fields are all hidden (`visible_when`) is
  * hidden with them in each.
- *
- * `'sections_framed' => true` on the form sets each part on a ground and an
- * edge of its own — a form standing on the page or in a zone, not in a card
- * already framing it (`form--zones--framed`, `sections_framed`).
  */
 class SectionTypeExtension extends AbstractTypeExtension
 {
@@ -40,8 +36,6 @@ class SectionTypeExtension extends AbstractTypeExtension
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefault(FormSectionHelper::OPTION, null);
-        $resolver->setDefault(FormSectionHelper::OPTION_FRAMED, false);
-        $resolver->setAllowedTypes(FormSectionHelper::OPTION_FRAMED, 'bool');
         $resolver->setAllowedTypes(FormSectionHelper::OPTION, ['null', 'string']);
         $resolver->setNormalizer(FormSectionHelper::OPTION, static function (Options $options, ?string $section): ?string {
             if ('' === $section) {
@@ -55,7 +49,6 @@ class SectionTypeExtension extends AbstractTypeExtension
     public function buildView(FormView $view, FormInterface $form, array $options): void
     {
         $view->vars[FormSectionHelper::OPTION] = $options[FormSectionHelper::OPTION];
-        $view->vars[FormSectionHelper::OPTION_FRAMED] = $options[FormSectionHelper::OPTION_FRAMED];
     }
 
     /** A form whose children stand in parts: how its rows are laid, for its theme. */

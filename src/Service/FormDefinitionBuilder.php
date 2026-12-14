@@ -115,10 +115,6 @@ class FormDefinitionBuilder
                 'name' => $section,
                 'label' => $this->translate(FormSectionHelper::labelKey($section), [], $vars['translation_domain'] ?? null),
             ], $sections);
-
-            if ($vars[FormSectionHelper::OPTION_FRAMED] ?? false) {
-                $props[FormSectionHelper::OPTION_FRAMED] = true;
-            }
         }
 
         $this->rendering->validateAgainst($this->schemas->load('form'), $props, sprintf('The form "%s" handed to a vue', $vars['name']));

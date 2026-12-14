@@ -63,18 +63,6 @@ class FormSectionTest extends KernelTestCase
         );
     }
 
-    public function testPartsAreFramedWhenTheFormSaysSoHoweverItIsDrawn(): void
-    {
-        $framed = $this->form(['sections_framed' => true]);
-        $twig = self::getContainer()->get('twig');
-        $twig->addGlobal('render_pass', $this->renderPass());
-        $builder = self::getContainer()->get(FormDefinitionBuilder::class);
-
-        $this->assertStringContainsString('class="form--zones form--zones--framed"', $twig->createTemplate('{{ form_widget(form) }}')->render(['form' => $framed->createView()]));
-        $this->assertTrue($builder->build($framed)['sections_framed']);
-        $this->assertArrayNotHasKey('sections_framed', $builder->build($this->form()));
-    }
-
     public function testAFormInNoPartsSaysNone(): void
     {
         $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/plain'])
@@ -94,9 +82,9 @@ class FormSectionTest extends KernelTestCase
             ->getForm();
     }
 
-    private function form(array $options = []): FormInterface
+    private function form(): FormInterface
     {
-        return self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/condition', 'translation_domain' => false] + $options)
+        return self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/condition', 'translation_domain' => false])
             ->add('role', TextInputType::class, ['label' => 'Role'])
             ->add('left', TextInputType::class, ['label' => 'Left', 'section' => 'left'])
             ->add('left_period', TextInputType::class, ['label' => 'Period', 'section' => 'left'])
