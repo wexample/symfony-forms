@@ -16,6 +16,9 @@ final class FormSectionHelper
 {
     public const string OPTION = 'section';
 
+    /** A form's parts each on a ground and an edge of their own (`form--zones--framed`). */
+    public const string OPTION_FRAMED = 'sections_framed';
+
     /**
      * Its parts in the order they come, each once: `[name, …]`. None, a form
      * not in parts.
