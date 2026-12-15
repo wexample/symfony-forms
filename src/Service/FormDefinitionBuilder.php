@@ -154,6 +154,11 @@ class FormDefinitionBuilder
             $built['visible_when'] = $vars['visible_when'];
         }
 
+        // The name its application gives it, beside its kind (VariantTypeExtension).
+        if (null !== ($vars['variant'] ?? null)) {
+            $built['variant'] = $vars['variant'];
+        }
+
         // Its label not shown, still its name (LabelHiddenTypeExtension).
         if ($vars['label_hidden'] ?? false) {
             $built['label_hidden'] = true;

@@ -145,6 +145,10 @@ class StampsInputType extends AbstractType
 
 Its twig field is the generic one's (the theme's block for the parent's prefix), its kind in `form_definition()` the generic one's, so `dynamic-form` draws it with no more. Its vue face, where a vue draws it alone, extends the generic component with the same defaults — see the design system's « A field standardised ». The demo's `DemoStampsInputType` and `demo-stamps-input` are one.
 
+## A field standardised, drawn its own way
+
+A type of the application's standardising a field (« A field standardised ») may name itself: `'variant' => 'weight'` among its defaults. `form_definition()` hands the name on beside the field's kind (`variant`), and a vue handed a component under that name draws the field with it — `dynamic-form`'s `fieldComponents`, `{ weight: { component, props } }` —, any other the field of its kind. In a form drawn by the server, the type's own block does the same (`getBlockPrefix()`). What the field holds and how it is sent stay its kind's: the name changes how it is drawn and what it does on the page, nothing else.
+
 ## Choosing an entity
 
 `EntitySelectInputType` offers every row of a short table at once, as a select — a team among ten —, with Doctrine's EntityType options (`class`, `choice_label`, `query_builder`); the labels are the data, not translated. A long table is searched rather than listed: symfony-search's `EntitySearchInputType`.

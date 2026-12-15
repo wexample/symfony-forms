@@ -229,6 +229,25 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame(['range', 0.5, 4, 0.1, '×'], [$factor['type'], $factor['min'], $factor['max'], $factor['step'], $factor['suffix']]);
     }
 
+    public function testAFieldStandardisedIsHandedWithTheNameItsApplicationGivesItBesideItsKind(): void
+    {
+        self::bootKernel();
+        $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/factor'])
+            ->add('weight', RangeInputType::class, ['label' => 'Weight', 'variant' => 'weight'])
+            ->add('period', RangeInputType::class, ['label' => 'Period'])
+            ->getForm();
+
+        $props = $this->builder()->build($form);
+        $this->rendering()->validateAgainst($this->schemas()->load('form'), $props, 'factor form');
+
+        [$weight, $period] = $props['fields'];
+        $this->assertSame(['range', 'weight'], [$weight['type'], $weight['variant']]);
+        $this->assertArrayNotHasKey('variant', $period);
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->factory()->createBuilder(FormType::class)->add('weight', RangeInputType::class, ['variant' => 'Not a name'])->getForm();
+    }
+
     public function testWhatAFieldIsForIsHandedUnderIt(): void
     {
         self::bootKernel();
