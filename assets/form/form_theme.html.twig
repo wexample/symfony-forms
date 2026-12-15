@@ -75,6 +75,11 @@
     {% elseif required_mode == 'optional' and (required is not defined or not required) %}
         {% set row_classes = row_classes ~ ' is-optional' %}
     {% endif %}
+    {#- Its label drawn and not shown (LabelHiddenTypeExtension): still its
+        name for whoever reads the page aloud. -#}
+    {% if form.vars.label_hidden ?? false %}
+        {% set row_classes = row_classes ~ ' form--group--label-hidden' %}
+    {% endif %}
     {% set row_attr = row_attr|merge({ class: row_classes|trim }) %}
     {#- Shown only for some values of another field (VisibleWhenTypeExtension):
         the loader's form shows and hides the row, and empties it hidden. -#}

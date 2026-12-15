@@ -154,6 +154,11 @@ class FormDefinitionBuilder
             $built['visible_when'] = $vars['visible_when'];
         }
 
+        // Its label not shown, still its name (LabelHiddenTypeExtension).
+        if ($vars['label_hidden'] ?? false) {
+            $built['label_hidden'] = true;
+        }
+
         // The part of the form it stands in (SectionTypeExtension).
         if (null !== ($vars[FormSectionHelper::OPTION] ?? null)) {
             $built['section'] = $vars[FormSectionHelper::OPTION];

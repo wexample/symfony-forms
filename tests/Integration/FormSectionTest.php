@@ -63,6 +63,25 @@ class FormSectionTest extends KernelTestCase
         );
     }
 
+    public function testALabelNotShownIsStillDrawnAndSaidSoHoweverTheFormIsDrawn(): void
+    {
+        $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/factor', 'translation_domain' => false])
+            ->add('kind', TextInputType::class, ['label' => 'Kind', 'label_hidden' => true])
+            ->add('weight', TextInputType::class, ['label' => 'Weight'])
+            ->getForm();
+        $twig = self::getContainer()->get('twig');
+        $twig->addGlobal('render_pass', $this->renderPass());
+        $html = $twig->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        // Its row says so, once; the label is in the page all the same.
+        $this->assertSame(1, substr_count($html, 'form--group--label-hidden'));
+        $this->assertMatchesRegularExpression('/form--group--label-hidden.*?<label[^>]*>Kind<\/label>/s', $html);
+
+        [$kind, $weight] = self::getContainer()->get(FormDefinitionBuilder::class)->build($form)['fields'];
+        $this->assertSame(['Kind', true], [$kind['label'], $kind['label_hidden']]);
+        $this->assertArrayNotHasKey('label_hidden', $weight);
+    }
+
     public function testAFormInNoPartsSaysNone(): void
     {
         $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/plain'])

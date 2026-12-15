@@ -66,6 +66,10 @@ $builder
 
 Every way the form is drawn lays it the same (FormSectionHelper): the form theme's rows, `form_definition()` — its `sections`, each field's `section` — and the design system's `dynamic-form`. A part whose fields are all hidden by `visible_when` is hidden with them, by the loader's form and by `dynamic-form` alike.
 
+## A label not shown
+
+`'label_hidden' => true` on a field draws its label and hides it from sight: for a field what stands over it already names — the one field under a heading, the first of an item under its list's label. The label stays the field's name for whoever reads the page aloud and for a program — `'label' => false` would leave the field unnamed. The same in the form theme (its row, `form--group--label-hidden`), in `form_definition()` (`label_hidden`) and in `dynamic-field`. A switch or a checkbox, worded by its own label, keeps it shown.
+
 ## A collection of groups
 
 An item of a collection that is more than one field — a factor's kind, weight and settings — is a group: a type of the application's whose parent is `GroupInputType`, its fields added as any form's, given to the collection as its `entry_type`.
