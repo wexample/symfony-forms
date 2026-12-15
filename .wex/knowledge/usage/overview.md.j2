@@ -78,7 +78,7 @@ Every way the form is drawn lays it the same (FormSectionHelper): the form theme
 $builder->add('pan', KnobInputType::class, ['label' => 'Pan', 'help' => 'Left or right.', 'min' => -100, 'max' => 100, 'origin' => 0]);
 ```
 
-Drawn by the design system's `knob-input` in the theme and in `dynamic-form` alike; `form_definition()` hands it as kind `knob`.
+Drawn by the design system's `knob-input` in the theme and in `dynamic-form` alike; `form_definition()` hands it as kind `knob`. `mini` draws it half its size, its ring alone, its label and help in its tooltip — for a dense row of settings. Its value is typed in once its caption is double-clicked, in every flavour.
 
 ## A collection of groups
 

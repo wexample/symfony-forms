@@ -235,7 +235,7 @@ class FormDefinitionTest extends KernelTestCase
         self::bootKernel();
         $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/mix', 'translation_domain' => false])
             ->add('volume', KnobInputType::class, ['label' => 'Vol', 'help' => 'How loud the track plays.', 'min' => 0, 'max' => 100, 'suffix' => '%', 'data' => 80])
-            ->add('balance', KnobInputType::class, ['label' => 'Pan', 'min' => -100, 'max' => 100, 'origin' => 0])
+            ->add('balance', KnobInputType::class, ['label' => 'Pan', 'min' => -100, 'max' => 100, 'origin' => 0, 'mini' => true])
             ->getForm();
 
         $props = $this->builder()->build($form);
@@ -244,7 +244,8 @@ class FormDefinitionTest extends KernelTestCase
         [$volume, $balance] = $props['fields'];
         $this->assertSame(['knob', 0, 100, 1, '%', '80', 'How loud the track plays.'], [$volume['type'], $volume['min'], $volume['max'], $volume['step'], $volume['suffix'], $volume['value'], $volume['help']]);
         $this->assertArrayNotHasKey('origin', $volume);
-        $this->assertSame(['knob', -100, 0], [$balance['type'], $balance['min'], $balance['origin']]);
+        $this->assertArrayNotHasKey('mini', $volume);
+        $this->assertSame(['knob', -100, 0, true], [$balance['type'], $balance['min'], $balance['origin'], $balance['mini']]);
     }
 
     public function testAFieldStandardisedIsHandedWithTheNameItsApplicationGivesItBesideItsKind(): void

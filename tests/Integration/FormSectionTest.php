@@ -104,6 +104,24 @@ class FormSectionTest extends KernelTestCase
         $this->assertStringContainsString('Said under it.', $html);
     }
 
+    public function testAMiniKnobIsItsRingAloneItsValueTypedInStill(): void
+    {
+        $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/mix', 'translation_domain' => false])
+            ->add('send', KnobInputType::class, ['label' => 'Send', 'mini' => true, 'data' => 20])
+            ->add('gain', KnobInputType::class, ['label' => 'Gain', 'data' => 20])
+            ->getForm();
+        $twig = self::getContainer()->get('twig');
+        $twig->addGlobal('render_pass', $this->renderPass());
+        $html = $twig->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertSame(1, substr_count($html, 'knob-input--mini'));
+        // Its ring alone: one knob drawn inside its ring, the other's.
+        $this->assertSame(1, substr_count($html, 'class="knob-input--body"'));
+        // Each its entry, its value typed in, named as the knob is.
+        $this->assertSame(2, substr_count($html, 'class="knob-input--entry"'));
+        $this->assertStringContainsString('aria-labelledby="form_send_label" hidden', $html);
+    }
+
     public function testAFormInNoPartsSaysNone(): void
     {
         $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/plain'])

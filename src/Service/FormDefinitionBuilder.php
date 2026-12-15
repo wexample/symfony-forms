@@ -316,9 +316,14 @@ class FormDefinitionBuilder
                 $built['suffix'] = (string) $vars['suffix'];
             }
 
-            // A knob's arc starts there (`knob_input.schema.json`).
+            // A knob's arc starts there; a mini one is its ring alone
+            // (`knob_input.schema.json`).
             if ('knob' === $kind && null !== ($vars['origin'] ?? null)) {
                 $built['origin'] = $vars['origin'] + 0;
+            }
+
+            if ('knob' === $kind && true === ($vars['mini'] ?? false)) {
+                $built['mini'] = true;
             }
         }
 
