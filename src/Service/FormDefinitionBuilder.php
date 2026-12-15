@@ -98,8 +98,7 @@ class FormDefinitionBuilder
                 continue;
             }
 
-            // A button is pressed, never filled in.
-            if (! array_key_exists('value', $child->vars) || in_array('button', $child->vars['block_prefixes'] ?? [], true)) {
+            if (! self::isFilledIn($child)) {
                 continue;
             }
 
@@ -120,6 +119,12 @@ class FormDefinitionBuilder
         $this->rendering->validateAgainst($this->schemas->load('form'), $props, sprintf('The form "%s" handed to a vue', $vars['name']));
 
         return $props;
+    }
+
+    // A button is pressed, never filled in.
+    private static function isFilledIn(FormView $child): bool
+    {
+        return array_key_exists('value', $child->vars) && ! in_array('button', $child->vars['block_prefixes'] ?? [], true);
     }
 
     private function buildField(FormView $field): array
@@ -238,6 +243,16 @@ class FormDefinitionBuilder
             }
         }
 
+        // Several fields held together (GroupInputType): each of them, as
+        // the form's own are; its value theirs (`group_input.schema.json`).
+        if ('group' === $kind) {
+            unset($built['value']);
+            $built['fields'] = array_values(array_map(
+                fn (FormView $child): array => $this->buildField($child),
+                array_filter($field->children, self::isFilledIn(...)),
+            ));
+        }
+
         // Several values of one kind: the field each item is, each item's
         // value, what one added starts from (`collection_input.schema.json`).
         if ('collection' === $kind) {
@@ -340,9 +355,18 @@ class FormDefinitionBuilder
         $vars = $field->vars;
         $prototype = $vars['prototype'] ?? (array_values($field->children)[0] ?? null);
         $entry = $prototype instanceof FormView ? $this->buildField($prototype) : ['type' => self::KIND_DEFAULT];
+        // What an item added holds in a drawn form: its prototype's values.
+        $started = self::valueOf($entry);
 
-        // Its own value is not read: the items hold theirs.
-        unset($entry['value'], $entry['checked'], $entry['pairs'], $entry['tags'], $entry['items'], $entry['help']);
+        // Its own value is not read: the items hold theirs — a group's
+        // fields too, which keep what is said under each.
+        $entry = self::withoutValue($entry);
+        unset($entry['help']);
+
+        if (isset($entry['fields'])) {
+            $entry['fields'] = array_map(self::withoutValue(...), $entry['fields']);
+        }
+
         $entry['name'] = $vars['name'];
         $entry['label'] = $built['label'] ?? $vars['name'];
 
@@ -358,12 +382,23 @@ class FormDefinitionBuilder
 
         if (null !== ($vars['template'] ?? null)) {
             $collection['template'] = $vars['template'];
+        } elseif ('group' === $entry['type'] && ($vars['prototype'] ?? null) instanceof FormView) {
+            // A group added starts as its prototype does (`prototype_data`):
+            // the same item the drawn form adds.
+            $collection['template'] = $started;
         }
 
         return $collection;
     }
 
-    // A field's value as its kind holds it: a list, a yes or no, a text.
+    private static function withoutValue(array $built): array
+    {
+        unset($built['value'], $built['checked'], $built['pairs'], $built['tags'], $built['items']);
+
+        return $built;
+    }
+
+    // A field's value as its kind holds it: a list, a yes or no, a record, a text.
     private static function valueOf(array $built): mixed
     {
         return match ($built['type']) {
@@ -371,6 +406,11 @@ class FormDefinitionBuilder
             'tags' => $built['tags'] ?? [],
             'switch', 'checkbox' => $built['checked'] ?? false,
             'collection' => $built['items'] ?? [],
+            // A record of its fields' values, by their names.
+            'group' => array_combine(
+                array_column($built['fields'] ?? [], 'name'),
+                array_map(self::valueOf(...), $built['fields'] ?? []),
+            ),
             default => $built['value'] ?? '',
         };
     }

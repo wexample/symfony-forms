@@ -107,6 +107,17 @@
     {{ form_rest(form) }}
 {% endblock %}
 
+{#- Several fields held together as one value (GroupInputType), an item of
+    a collection: its rows in a frame of their own, the group the loader's
+    form reads a row's `visible_when` in (`data-form-group`) — the other
+    field one of the same item. Its errors are its row's, or its item's. -#}
+{% block group_input_widget %}
+    <div class="form--fields" data-form-group>
+        {{- block('form_rows') -}}
+        {{- form_rest(form) -}}
+    </div>
+{% endblock %}
+
 {#- A form in parts (SectionTypeExtension, `section_layout` laid by
     FormSectionHelper): the fields of a part that follow one another under
     its heading, parts that follow one another side by side as the room

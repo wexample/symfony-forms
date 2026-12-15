@@ -66,6 +66,40 @@ $builder
 
 Every way the form is drawn lays it the same (FormSectionHelper): the form theme's rows, `form_definition()` — its `sections`, each field's `section` — and the design system's `dynamic-form`. A part whose fields are all hidden by `visible_when` is hidden with them, by the loader's form and by `dynamic-form` alike.
 
+## A collection of groups
+
+An item of a collection that is more than one field — a factor's kind, weight and settings — is a group: a type of the application's whose parent is `GroupInputType`, its fields added as any form's, given to the collection as its `entry_type`.
+
+```php
+class FactorType extends AbstractType
+{
+    public function getParent(): string
+    {
+        return GroupInputType::class;
+    }
+
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $builder
+            ->add('kind', SelectInputType::class, ['choices' => ['schedule', 'random']])
+            ->add('weight', RangeInputType::class, ['min' => 1, 'max' => 100])
+            ->add('every', NumberInputType::class, ['visible_when' => ['field' => 'kind', 'in' => ['schedule']]]);
+    }
+}
+
+$builder->add('factors', CollectionInputType::class, [
+    'entry_type' => FactorType::class,
+    'prototype_data' => ['kind' => 'schedule', 'weight' => 50],
+    'delete_empty' => false,
+]);
+```
+
+The collection's value is a list of records, each field by its name; posted `form[factors][0][kind]`. As many items as wanted, added, taken off and moved as any collection's. `prototype_data` is what an item added starts from, in the drawn form and in `form_definition()` alike (its `template`).
+
+A field of a group shown for some values of another (`visible_when`) follows a field of the same group — of the same item. Every way the form is drawn reads it so: the form theme marks each group (`data-form-group`), which the loader's form reads a row's condition in; `form_definition()` hands the group as the collection's `entry` (`type: group`, its `fields`), which the design system's `dynamic-field` draws an item each. An error on a field of an item is said under that field: add it on `$form->get('factors')->get($index)->get('every')`.
+
+A group holds single fields: no group, no collection in one.
+
 ## Pairs of words
 
 `KeyValueInputType` edits a record — metadata, headers, parameters —: `['lang' => 'fr']` on the model, a list of pairs in the order written on the field, posted each under its index (`form[field][0][key]`, `form[field][0][value]`). The twig field and the vue one (through `form_definition()`, kind `key_value`, its `pairs`) are the design system's `key-value-input`. Read back, a blank line is dropped and nothing written is `null`; a value without its key or a key written twice is refused with the field's `invalid_message`, never dropped. Values are text: a number or a boolean of the record is read as its text and given back so.
