@@ -37,6 +37,8 @@ class CollectionInputTest extends KernelTestCase
         $this->assertStringContainsString('name="node[property][0]"', $html);
         $this->assertStringContainsString('name="node[property][1]"', $html);
         $this->assertStringContainsString('collection-input--prototype" hidden disabled', $html);
+        // An item of one field: a line, no block.
+        $this->assertStringNotContainsString('collection-input--item--block', $html);
         // The example the item added starts from, its index still to come.
         $this->assertStringContainsString('name="node[property][__name__]"', $html);
         $this->assertStringContainsString('{&quot;name&quot;: &quot;&quot;}', $html);
@@ -96,6 +98,10 @@ class CollectionInputTest extends KernelTestCase
         // One group an item, and one for the prototype: what a row's
         // `visible_when` is read in.
         $this->assertSame(2, substr_count($html, 'data-form-group'));
+        // An item of several fields is a block of its own, what is done to it
+        // in the block's aside — the item drawn, and the prototype.
+        $this->assertSame(2, substr_count($html, 'class="block block--compact collection-input--item collection-input--item--block"'));
+        $this->assertSame(2, substr_count($html, 'class="block--aside collection-input--actions"'));
         $this->assertStringContainsString('data-visible-when="{&quot;field&quot;:&quot;kind&quot;,&quot;in&quot;:[&quot;schedule&quot;]}"', $html);
     }
 

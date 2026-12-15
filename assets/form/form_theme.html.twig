@@ -454,6 +454,9 @@
         {% set frozen_value = form.children|map(child => child.vars.value)|filter(value => value is not iterable)|join(' · ') %}
         {{ block('wex_frozen_value_widget') }}
     {% else %}
+        {#- Items of several fields (GroupInputType): a block each, as the
+            vue draws a group entry (`blocks`). -#}
+        {% set item_entry = form.vars.prototype is defined ? form.vars.prototype : (form.children|first ?: null) %}
         {% set items = [] %}
         {% for child in form.children %}
             {% set items = items|merge([form_widget(child) ~ form_errors(child)]) %}
@@ -470,6 +473,7 @@
                 prototype_name: form.vars.prototype_name,
                 allow_add: allow_add,
                 allow_delete: allow_delete,
+                blocks: item_entry and 'group_input' in (item_entry.vars.block_prefixes ?? []),
                 extensions: (extensions_drawn ?? {}) ?: null,
                 extension_places: (extension_places ?? {}) ?: null
             }
