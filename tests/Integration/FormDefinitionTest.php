@@ -8,6 +8,7 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Wexample\SymfonyForms\Form\Type\ColorInputType;
 use Wexample\SymfonyForms\Form\Type\KeyValueInputType;
 use Wexample\SymfonyForms\Form\Type\KnobInputType;
@@ -212,6 +213,28 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame(['checkbox', false], [$aggregate['type'], $aggregate['checked']]);
         $this->assertSame(['number', 0, 600, 5, true], [$timeout['type'], $timeout['min'], $timeout['max'], $timeout['step'], $timeout['stepper']]);
         $this->assertSame(['number', 1, '512'], [$tokens['type'], $tokens['step'], $tokens['value']]);
+    }
+
+    public function testASwitchSaysItsTwoStatesInTheWordsItsFormGivesThem(): void
+    {
+        self::bootKernel();
+        $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/slot'])
+            ->add('active', SwitchInputType::class, ['label' => 'Active', 'required' => false, 'disabled' => true])
+            ->add('streaming', SwitchInputType::class, ['label' => 'Streaming', 'required' => false])
+            ->getForm();
+        $words = [
+            'field.active.choice.1.label' => 'Running',
+            'field.active.choice.0.label' => 'Stopped',
+        ];
+        $translator = $this->createStub(TranslatorInterface::class);
+        $translator->method('trans')->willReturnCallback(static fn (string $key): string => $words[$key] ?? $key);
+        $builder = new FormDefinitionBuilder($this->schemas(), self::getContainer()->get(FormRenderingService::class), $translator);
+
+        [$active, $streaming] = $builder->build($form)['fields'];
+
+        $this->assertSame(['Running', 'Stopped'], [$active['checked_label'], $active['unchecked_label']]);
+        // None given: "On" and "Off", the component's own.
+        $this->assertArrayNotHasKey('checked_label', $streaming);
     }
 
     public function testARangeIsHandedWithItsBoundsItsStepAndItsUnit(): void

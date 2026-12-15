@@ -282,6 +282,21 @@ class FormDefinitionBuilder
             $built['checked'] = (bool) ($vars['checked'] ?? false);
         }
 
+        // A switch frozen says its two states in the words its form gives
+        // them, the keys the theme reads for one drawn frozen
+        // (`field.<name>.choice.1.label`, `…0.label`): handed when the form
+        // has them, "On" and "Off" otherwise (`switch_input.schema.json`).
+        if ('switch' === $kind) {
+            foreach (['checked_label' => '1', 'unchecked_label' => '0'] as $state => $choice) {
+                $key = 'field.'.$vars['name'].'.choice.'.$choice.'.label';
+                $said = $this->translate($key, [], $vars['translation_domain'] ?? null);
+
+                if ($said !== $key) {
+                    $built[$state] = $said;
+                }
+            }
+        }
+
         // A number: its bounds and its step, the field's attributes — a whole
         // one stepping by one unless it says (`number_input.schema.json`).
         if ('number' === $kind) {
