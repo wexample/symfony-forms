@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Wexample\SymfonyForms\Form\Type\CollectionInputType;
 use Wexample\SymfonyForms\Form\Type\NumberInputType;
 use Wexample\SymfonyForms\Form\Type\TextareaInputType;
+use Wexample\SymfonyForms\Helper\FormHelper;
 use Wexample\SymfonyForms\Service\FormDefinitionBuilder;
 use Wexample\SymfonyForms\Service\FormRenderingService;
 use Wexample\SymfonyForms\Service\FormSchemaLoader;
@@ -111,6 +112,16 @@ class CollectionInputTest extends KernelTestCase
             [['random', 70.0, null], ['schedule', 10.0, 15.0]],
             array_map(static fn (array $factor): array => [$factor['kind'], $factor['weight'], $factor['every']], array_values($form->getData()['factors']))
         );
+    }
+
+    public function testAnErrorOnAFieldOfAnItemIsNamedAsThatFieldIsPosted(): void
+    {
+        $form = $this->groupsForm([]);
+        $form->submit(['factors' => ['0' => ['kind' => 'random', 'weight' => '70'], '1' => ['kind' => 'schedule', 'weight' => '10', 'every' => '0']]]);
+
+        // What a refused answer keys the error by (FormResponsePayloadBuilder),
+        // and the name the vue draws that field under: said beside it.
+        $this->assertSame('trigger[factors][1][every]', FormHelper::buildFullFieldName($form->get('factors')->get('1')->get('every')));
     }
 
     public function testGroupsAreHandedAsAnEntryOfFieldsTheirItemsRecordsAndTheItemAddedAsThePrototype(): void
