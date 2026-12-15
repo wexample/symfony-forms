@@ -2,13 +2,12 @@
 
 namespace Wexample\SymfonyForms\Form\Type;
 
-use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
-use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Wexample\SymfonyForms\Form\Traits\FieldOptionsTrait;
+use Wexample\SymfonyForms\Helper\ChoiceViewHelper;
 
 class RadioInputType extends \Symfony\Component\Form\AbstractType
 {
@@ -70,27 +69,11 @@ class RadioInputType extends \Symfony\Component\Form\AbstractType
             return;
         }
 
-        $fieldName = $form->getName();
-        $prefix = '@form::field.'.$fieldName.'.choice.';
+        $prefix = '@form::field.'.$form->getName().'.choice.';
 
-        $applyLabel = static function (ChoiceView $choice) use ($prefix): void {
-            $choice->label = $prefix.$choice->value.'.label';
-        };
-
-        foreach ($view->vars['choices'] ?? [] as $choice) {
-            if ($choice instanceof ChoiceGroupView) {
-                foreach ($choice->choices as $groupChoice) {
-                    if ($groupChoice instanceof ChoiceView) {
-                        $applyLabel($groupChoice);
-                    }
-                }
-
-                continue;
-            }
-
-            if ($choice instanceof ChoiceView) {
-                $applyLabel($choice);
-            }
-        }
+        $view->vars['choices'] = ChoiceViewHelper::relabelled(
+            $view->vars['choices'] ?? [],
+            static fn (string $value): string => $prefix.$value.'.label',
+        );
     }
 }

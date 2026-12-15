@@ -9,7 +9,9 @@ use Wexample\SymfonyForms\Form\Type\CheckboxInputType;
 use Wexample\SymfonyForms\Form\Type\ColorInputType;
 use Wexample\SymfonyForms\Form\Type\EmailInputType;
 use Wexample\SymfonyForms\Form\Type\KeyValueInputType;
+use Wexample\SymfonyForms\Form\Type\RadioInputType;
 use Wexample\SymfonyForms\Form\Type\SearchSelectInputType;
+use Wexample\SymfonyForms\Form\Type\SelectInputType;
 use Wexample\SymfonyForms\Form\Type\TagsInputType;
 use Wexample\SymfonyForms\Form\Type\TelInputType;
 use Wexample\SymfonyForms\Form\Type\TextInputType;
@@ -17,7 +19,8 @@ use Wexample\SymfonyForms\Tests\Fixtures\App\Model\Contact;
 use Wexample\SymfonyForms\Tests\Traits\RendersFormsTrait;
 
 /**
- * The phone and checkbox inputs, and the length a text field is held to.
+ * The phone and checkbox inputs, the length a text field is held to, and
+ * the words a menu's choices are said in.
  */
 class FieldTypesTest extends KernelTestCase
 {
@@ -141,5 +144,33 @@ class FieldTypesTest extends KernelTestCase
             ->add('phone', TelInputType::class, ['label' => false, 'required' => false])
             ->add('newsletter', CheckboxInputType::class, ['label' => false, 'required' => false])
             ->getForm();
+    }
+
+    /**
+     * Symfony hands two menus offering the same values the same views of
+     * their choices; each menu words its own under its own name, never the
+     * other's.
+     */
+    public function testTwoMenusOfferingTheSameValuesEachWordTheirsUnderTheirOwnName(): void
+    {
+        foreach ([SelectInputType::class, RadioInputType::class] as $type) {
+            $view = self::getContainer()->get('form.factory')
+                ->createNamedBuilder('setting', FormType::class)
+                ->add('every', $type, ['choices' => ['1h', '1d']])
+                ->add('after', $type, ['choices' => ['1h', '1d']])
+                ->getForm()
+                ->createView();
+
+            $this->assertSame(
+                ['@form::field.every.choice.1h.label', '@form::field.every.choice.1d.label'],
+                array_map(static fn ($choice): string => $choice->label, array_values($view['every']->vars['choices'])),
+                $type,
+            );
+            $this->assertSame(
+                ['@form::field.after.choice.1h.label', '@form::field.after.choice.1d.label'],
+                array_map(static fn ($choice): string => $choice->label, array_values($view['after']->vars['choices'])),
+                $type,
+            );
+        }
     }
 }
