@@ -70,6 +70,16 @@ Every way the form is drawn lays it the same (FormSectionHelper): the form theme
 
 `'label_hidden' => true` on a field draws its label and hides it from sight: for a field what stands over it already names — the one field under a heading, the first of an item under its list's label. The label stays the field's name for whoever reads the page aloud and for a program — `'label' => false` would leave the field unnamed. The same in the form theme (its row, `form--group--label-hidden`), in `form_definition()` (`label_hidden`) and in `dynamic-field`. A switch or a checkbox, worded by its own label, keeps it shown.
 
+## A number on a knob
+
+`KnobInputType` turns a number on a knob, as a studio's console holds its settings: a range's number (`min`, `max`, `step`, `suffix`), small among others, for a page whose readers know what each setting does. Its label is a word under it, the value said in its place while it is turned or pointed at; what it is for (`help`) is its tooltip's, never a line under it. `origin` is where its arc starts and where it rests holding nothing — its least when unset, the middle of the scale for a balance:
+
+```php
+$builder->add('pan', KnobInputType::class, ['label' => 'Pan', 'help' => 'Left or right.', 'min' => -100, 'max' => 100, 'origin' => 0]);
+```
+
+Drawn by the design system's `knob-input` in the theme and in `dynamic-form` alike; `form_definition()` hands it as kind `knob`.
+
 ## A collection of groups
 
 An item of a collection that is more than one field — a factor's kind, weight and settings — is a group: a type of the application's whose parent is `GroupInputType`, its fields added as any form's, given to the collection as its `entry_type`.

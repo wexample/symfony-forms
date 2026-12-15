@@ -92,7 +92,11 @@
             (`extensions_drawn`, handed to its component). -#}
         {{ form_widget(form) }}
         {{ form_errors(form) }}
-        {{ form_help(form) }}
+        {#- A field saying what it is for itself — a knob's tooltip
+            (`help_in_field`) — has no line of help under it. -#}
+        {% if not (help_in_field ?? false) %}
+            {{ form_help(form) }}
+        {% endif %}
     </div>
 {% endblock %}
 
@@ -1098,6 +1102,63 @@
 
 {#- A value taken along a scale, its value said beside the label as it moves.
     Frozen, the value it holds and its suffix, in a field read and not written. -#}
+{#- A number turned on a knob (KnobInputType): what it is for is its
+    tooltip's, handed to the knob — its row draws no help under it. -#}
+{% block knob_input_row %}
+    {% set help_in_field = true %}
+    {{ block('form_row') }}
+{% endblock %}
+
+{% block knob_input_widget %}
+    {% set label_key = form.vars.label is same as(false)
+        ? form.vars.name
+        : (form.vars.label ?? form.vars.name)
+    %}
+    {% if label_key is same as(true) %}
+        {% set label_key = 'field.' ~ form.vars.name ~ '.label' %}
+    {% endif %}
+    {% set label_value = form.vars.translation_domain is same as(false)
+        ? label_key
+        : label_key|trans(form.vars.label_translation_parameters ?? {}, form.vars.translation_domain)
+    %}
+    {% set help_key = form.vars.help ?? null %}
+    {% if help_key is same as(true) %}
+        {% set help_key = 'field.' ~ form.vars.name ~ '.help' %}
+    {% endif %}
+    {% set help_value = help_key is empty ? null : (form.vars.translation_domain is same as(false)
+        ? help_key
+        : help_key|trans(form.vars.help_translation_parameters ?? {}, form.vars.translation_domain))
+    %}
+    {% set suffix = form.vars.suffix ?? null %}
+    {% if suffix is not null and form.vars.translation_domain is not same as(false) %}
+        {% set suffix = suffix|trans({}, form.vars.translation_domain) %}
+    {% endif %}
+    {% if form.vars.disabled ?? false %}
+        {% set frozen_label = label_value %}
+        {% set frozen_value = value ~ (suffix ? ' ' ~ suffix : '') %}
+        {{ block('wex_frozen_value_widget') }}
+    {% else %}
+        {{ component(
+            render_pass,
+            '@WexampleSymfonyDesignSystemBundle/components/form/knob-input',
+            {
+                name: full_name,
+                id: id,
+                label: label_value,
+                help: help_value,
+                value: value,
+                min: form.vars.min,
+                max: form.vars.max,
+                step: form.vars.step,
+                origin: form.vars.origin,
+                suffix: suffix,
+                extensions: (extensions_drawn ?? {}) ?: null,
+                extension_places: (extension_places ?? {}) ?: null
+            }
+        ) }}
+    {% endif %}
+{% endblock %}
+
 {% block range_input_widget %}
     {% set label_key = form.vars.label is same as(false)
         ? form.vars.name

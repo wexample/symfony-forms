@@ -302,9 +302,10 @@ class FormDefinitionBuilder
             }
         }
 
-        // A number along a scale: its bounds, its step and the word said after
-        // it, as RangeInputType holds them (`range_input.schema.json`).
-        if ('range' === $kind) {
+        // A number along a scale — a slider, a knob —: its bounds, its step
+        // and the word said after it, as RangeInputType holds them
+        // (`range_input.schema.json`, `knob_input.schema.json`).
+        if (in_array($kind, ['range', 'knob'], true)) {
             foreach (['min', 'max', 'step'] as $option) {
                 if (isset($vars[$option]) && is_numeric($vars[$option])) {
                     $built[$option] = $vars[$option] + 0;
@@ -313,6 +314,11 @@ class FormDefinitionBuilder
 
             if (null !== ($vars['suffix'] ?? null)) {
                 $built['suffix'] = (string) $vars['suffix'];
+            }
+
+            // A knob's arc starts there (`knob_input.schema.json`).
+            if ('knob' === $kind && null !== ($vars['origin'] ?? null)) {
+                $built['origin'] = $vars['origin'] + 0;
             }
         }
 

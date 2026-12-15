@@ -6,6 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Wexample\SymfonyForms\Form\Type\KnobInputType;
 use Wexample\SymfonyForms\Form\Type\TextInputType;
 use Wexample\SymfonyForms\Helper\FormSectionHelper;
 use Wexample\SymfonyForms\Service\FormDefinitionBuilder;
@@ -80,6 +81,27 @@ class FormSectionTest extends KernelTestCase
         [$kind, $weight] = self::getContainer()->get(FormDefinitionBuilder::class)->build($form)['fields'];
         $this->assertSame(['Kind', true], [$kind['label'], $kind['label_hidden']]);
         $this->assertArrayNotHasKey('label_hidden', $weight);
+    }
+
+    public function testAKnobIsDrawnWithItsHelpInItsTooltipNotUnderIt(): void
+    {
+        $form = self::getContainer()->get('form.factory')->createBuilder(FormType::class, null, ['action' => '/mix', 'translation_domain' => false])
+            ->add('balance', KnobInputType::class, ['label' => 'Pan', 'help' => 'Left or right.', 'min' => -100, 'max' => 100, 'origin' => 0, 'data' => 50])
+            ->add('note', TextInputType::class, ['label' => 'Note', 'help' => 'Said under it.', 'required' => false])
+            ->getForm();
+        $twig = self::getContainer()->get('twig');
+        $twig->addGlobal('render_pass', $this->renderPass());
+        $html = $twig->createTemplate('{{ form_widget(form) }}')->render(['form' => $form->createView()]);
+
+        $this->assertStringContainsString('role="slider"', $html);
+        $this->assertStringContainsString('data-tooltip="Left or right."', $html);
+        $this->assertStringContainsString('data-tooltip-title="Pan"', $html);
+        $this->assertStringContainsString('name="form[balance]" value="50"', $html);
+        // From the middle, to the right: a quarter of its sweep, from the top.
+        $this->assertStringContainsString('--knob-angle: 67.5deg; --knob-arc-start: 0deg; --knob-arc-sweep: 67.5deg', $html);
+        // Its help its tooltip's only; another field's under it as ever.
+        $this->assertSame(1, substr_count($html, 'class="form--help"'));
+        $this->assertStringContainsString('Said under it.', $html);
     }
 
     public function testAFormInNoPartsSaysNone(): void

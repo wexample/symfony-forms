@@ -10,6 +10,7 @@ use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Wexample\SymfonyForms\Form\Type\ColorInputType;
 use Wexample\SymfonyForms\Form\Type\KeyValueInputType;
+use Wexample\SymfonyForms\Form\Type\KnobInputType;
 use Wexample\SymfonyForms\Form\Type\NumberInputType;
 use Wexample\SymfonyForms\Form\Type\RangeInputType;
 use Wexample\SymfonyForms\Form\Type\SearchSelectInputType;
@@ -227,6 +228,23 @@ class FormDefinitionTest extends KernelTestCase
         [$period, $factor] = $props['fields'];
         $this->assertSame(['range', 2, 500, 1, '20'], [$period['type'], $period['min'], $period['max'], $period['step'], $period['value']]);
         $this->assertSame(['range', 0.5, 4, 0.1, '×'], [$factor['type'], $factor['min'], $factor['max'], $factor['step'], $factor['suffix']]);
+    }
+
+    public function testAKnobIsHandedWithItsScaleItsOriginAndWhatItIsFor(): void
+    {
+        self::bootKernel();
+        $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/mix', 'translation_domain' => false])
+            ->add('volume', KnobInputType::class, ['label' => 'Vol', 'help' => 'How loud the track plays.', 'min' => 0, 'max' => 100, 'suffix' => '%', 'data' => 80])
+            ->add('balance', KnobInputType::class, ['label' => 'Pan', 'min' => -100, 'max' => 100, 'origin' => 0])
+            ->getForm();
+
+        $props = $this->builder()->build($form);
+        $this->rendering()->validateAgainst($this->schemas()->load('form'), $props, 'mix form');
+
+        [$volume, $balance] = $props['fields'];
+        $this->assertSame(['knob', 0, 100, 1, '%', '80', 'How loud the track plays.'], [$volume['type'], $volume['min'], $volume['max'], $volume['step'], $volume['suffix'], $volume['value'], $volume['help']]);
+        $this->assertArrayNotHasKey('origin', $volume);
+        $this->assertSame(['knob', -100, 0], [$balance['type'], $balance['min'], $balance['origin']]);
     }
 
     public function testAFieldStandardisedIsHandedWithTheNameItsApplicationGivesItBesideItsKind(): void
