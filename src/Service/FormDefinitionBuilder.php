@@ -6,6 +6,7 @@ use Symfony\Component\Form\ChoiceList\View\ChoiceGroupView;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Wexample\SymfonyForms\Helper\FormSectionHelper;
 use Wexample\SymfonyTranslations\Translation\Translator;
@@ -354,6 +355,11 @@ class FormDefinitionBuilder
                 $vars['choice_translation_domain'] ?? $vars['translation_domain'] ?? null,
             );
 
+            // In the order of their words, once worded (SelectInputType's `sorted`).
+            if (true === ($vars['sorted'] ?? false)) {
+                $built['choices'] = $this->sortedChoices($built['choices']);
+            }
+
             if (! empty($vars['multiple'])) {
                 $built['multiple'] = true;
             }
@@ -513,6 +519,34 @@ class FormDefinitionBuilder
         }
 
         return $built;
+    }
+
+    /**
+     * Choices worded, in the order of their words as the reader's language
+     * orders them — `É` beside `E`, not after `Z` —; a group's options
+     * within it.
+     *
+     * @param list<array{label: string, value: ?string, options?: list<array{label: string, value: string}>}> $choices
+     *
+     * @return list<array{label: string, value: ?string, options?: list<array{label: string, value: string}>}>
+     */
+    private function sortedChoices(array $choices): array
+    {
+        $locale = $this->translator instanceof LocaleAwareInterface ? $this->translator->getLocale() : \Locale::getDefault();
+        $collator = class_exists(\Collator::class) ? new \Collator($locale) : null;
+        $compare = static fn (array $first, array $second): int => null === $collator
+            ? strcmp($first['label'], $second['label'])
+            : (int) $collator->compare($first['label'], $second['label']);
+
+        foreach ($choices as &$choice) {
+            if (isset($choice['options'])) {
+                usort($choice['options'], $compare);
+            }
+        }
+        unset($choice);
+        usort($choices, $compare);
+
+        return $choices;
     }
 
     private function buildAction(FormInterface|FormView $form, string $action, ?string $placeholder): string

@@ -604,6 +604,10 @@
             {% set normalized_choices = normalized_choices|merge([{'value': choice.value, 'label': choice.label}]) %}
         {% endif %}
     {% endfor %}
+    {#- In the order of their words, once worded (SelectInputType's `sorted`). -#}
+    {% if form.vars.sorted ?? false %}
+        {% set normalized_choices = normalized_choices|sort((first, second) => (first.label|trans) <=> (second.label|trans)) %}
+    {% endif %}
     {% if form.vars.disabled ?? false %}
         {% set frozen_label = label_value %}
         {% set frozen_value = block('wex_frozen_choice_label') %}

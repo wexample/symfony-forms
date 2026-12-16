@@ -32,6 +32,12 @@ class SelectInputType extends \Symfony\Component\Form\AbstractType
         // The choices it is built with stay what the server accepts.
         $resolver->setDefault('options_url', null);
         $resolver->setAllowedTypes('options_url', ['null', 'string']);
+        // Its choices shown in the order of their words, as the reader reads
+        // them, rather than in the order given — a long list grouped by the
+        // word each starts with: « Moyenne mobile : croisement » beside
+        // « Moyenne mobile : écart ».
+        $resolver->setDefault('sorted', false);
+        $resolver->setAllowedTypes('sorted', 'bool');
         $resolver->setNormalizer('choices', function (Options $options, $choices) {
             // A list of scalars is keyed by itself, so each value is also its
             // label key. A list holding objects (entities, enums) is left to
@@ -60,6 +66,7 @@ class SelectInputType extends \Symfony\Component\Form\AbstractType
         parent::buildView($view, $form, $options);
 
         $view->vars['options_url'] = $options['options_url'];
+        $view->vars['sorted'] = $options['sorted'];
 
         if (empty($options['auto_translate_choices'])) {
             return;

@@ -87,6 +87,25 @@ class FormDefinitionTest extends KernelTestCase
         $this->assertSame(4, $notes['rows']);
     }
 
+    public function testAChoiceSortedIsHandedInTheOrderOfItsWords(): void
+    {
+        self::bootKernel();
+        $form = $this->factory()->createBuilder(FormType::class, null, ['action' => '/pick'])
+            ->add('average', SelectInputType::class, [
+                'choices' => ['Volume : explosion' => 'v', 'Moyenne mobile : écart' => 'd', 'Moyenne mobile : croisement' => 'c', 'Écart type' => 'e'],
+                'auto_translate_choices' => false,
+                'sorted' => true,
+                'label' => 'Kind',
+            ])
+            ->getForm();
+
+        $props = $this->builder()->build($form);
+        $this->rendering()->validateAgainst($this->schemas()->load('form'), $props, 'sorted pick form');
+
+        // `É` read as an `E`, not after the `Z`.
+        $this->assertSame(['e', 'c', 'd', 'v'], array_column($props['fields'][0]['choices'], 'value'));
+    }
+
     public function testAKeyValueFieldIsHandedWithItsPairsInOrder(): void
     {
         self::bootKernel();

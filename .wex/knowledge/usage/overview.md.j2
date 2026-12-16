@@ -124,6 +124,8 @@ A group holds single fields: no group, no collection in one.
 
 ## One choice, searched
 
+`SelectInputType` takes `sorted` (`false` by default): its choices shown in the order of their words once worded — the reader's language ordering them, `É` beside `E` —, in the form definition handed to a vue as in the form theme; a long list grouped by the word each label starts with (« Moyenne mobile : croisement », « Moyenne mobile : écart ») stays readable.
+
 `SearchSelectInputType` is a choice among options too many to send — a registry —: a text, posted as it is, drawn by the design system's `search-select-input`. `options` (words, `value => label`, or `['value' => …, 'label' => …]`) are those it holds itself, `options_url` a source asked as the words are typed (`?q=`, answering words or `{ value, label }`), `value_label` the label of the value given where its options do not hold it — else the field asks the source. It is not a choice type: holding only some options, it does not check the value is one of them; the application does, by a constraint on the field. `form_definition()` hands it as kind `search_select`.
 
 ## A colour
