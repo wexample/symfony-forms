@@ -1,6 +1,6 @@
 # symfony_forms
 
-Version: 24.0.1
+Version: 24.0.2
 
 Forms management for Symfony design system
 
