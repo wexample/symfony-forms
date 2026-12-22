@@ -4,6 +4,10 @@ framework:
   # Debug kernels say `noindex` on every response; production ones do not,
   # and the robots tests read what the package says on its own.
   disallow_search_engine_index: false
+  # The design system declares a stateless token for its actions, which turns
+  # CSRF on wherever it is installed; the tests post their forms without one.
+  form:
+    csrf_protection: false
 
 twig:
   strict_variables: true
