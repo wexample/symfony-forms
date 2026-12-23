@@ -42,7 +42,11 @@ class FormResponsePayloadBuilder
     }
 
     /**
-     * @return array{0: array, 1: string[]} The payload errors and their translation keys.
+     * The errors, and the key each is worded from with what is put in it — an
+     * error raised with parameters (`addFieldError()`, the names it could not
+     * find) worded with them.
+     *
+     * @return array{0: array, 1: array<string, array<string, mixed>>} The payload errors and their translation keys, with their parameters.
      */
     private function collectErrors(FormInterface $form): array
     {
@@ -56,7 +60,7 @@ class FormResponsePayloadBuilder
         foreach ($form->getErrors(true, true) as $error) {
             $origin = $error->getOrigin();
             $message = $error->getMessage();
-            $keys[] = $message;
+            $keys[$message] ??= $error->getMessageParameters();
             ++$errors['count'];
 
             if (! $origin || $origin === $form) {
@@ -87,8 +91,8 @@ class FormResponsePayloadBuilder
                 ?? AbstractForm::transTypeDomain($formProcessor::getFormClass())
         );
 
-        foreach ($keys as $key) {
-            $translations[$key] = $this->translator->trans($key);
+        foreach ($keys as $key => $parameters) {
+            $translations[$key] = $this->translator->trans($key, $parameters);
         }
 
         $this->translator->revertDomain(Translator::DOMAIN_TYPE_FORM);
