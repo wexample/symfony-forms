@@ -469,7 +469,7 @@ abstract class AbstractFormProcessor implements ResetInterface
         $target = null;
 
         if ($this->request) {
-            $candidate = $this->request->get(self::REQUEST_REDIRECT_PARAM);
+            $candidate = $this->getRequestValue(self::REQUEST_REDIRECT_PARAM);
             $target = is_string($candidate) ? $candidate : null;
         }
 
@@ -503,9 +503,16 @@ abstract class AbstractFormProcessor implements ResetInterface
         ]);
     }
 
+    /**
+     * A path of this site, holding nothing a browser turns into the start of
+     * another site's address: it takes a backslash for a slash, and drops
+     * tabs and line breaks, so `/\host` is `//host` to it.
+     */
     private function isSafeRedirectTarget(string $target): bool
     {
-        return str_starts_with($target, '/') && ! str_starts_with($target, '//');
+        return str_starts_with($target, '/')
+            && ! str_starts_with($target, '//')
+            && ! preg_match('/[\\\\\x00-\x20]/', $target);
     }
 
     protected function getPostedRawData(string $key)
@@ -514,11 +521,23 @@ abstract class AbstractFormProcessor implements ResetInterface
             return null;
         }
 
-        $data = $this->request->get(
+        $data = $this->getRequestValue(
             ClassHelper::getTableizedName(static::getFormClass())
         );
 
-        return $data[$key] ?? null;
+        return is_array($data) ? $data[$key] ?? null : null;
+    }
+
+    /**
+     * A value of the request by its name, from the address then from the
+     * body, whatever its shape. `Request::get()` read them so, and Symfony 8
+     * no longer has it.
+     */
+    private function getRequestValue(string $name): mixed
+    {
+        return $this->request?->query->all()[$name]
+            ?? $this->request?->request->all()[$name]
+            ?? null;
     }
     /**
      * The form paired with this processor by name alone.

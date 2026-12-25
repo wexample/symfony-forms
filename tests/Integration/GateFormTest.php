@@ -76,7 +76,21 @@ class GateFormTest extends KernelTestCase
         );
     }
 
-    private function gateRequest(string $method): Request
+    public function testADestinationABrowserReadsAsAnotherSiteIsNotFollowed(): void
+    {
+        // A backslash is a slash to a browser: `/\host` is `//host`, another site.
+        $processor = $this->processor($request = $this->gateRequest('POST', '/\\evil.example.com'));
+        $form = $processor->createForm(new Contact());
+        $request->request->set($form->getName(), ['name' => 'Ada']);
+
+        $form = $processor->handleSubmissionWithData($request, new Contact());
+
+        $this->assertTrue($form->isValid());
+        // The form is saved and stays where it is.
+        $this->assertSame(['type' => AbstractFormProcessor::ACTION_DEFAULT], $processor->getSuccessAction());
+    }
+
+    private function gateRequest(string $method, string $destination = self::DESTINATION): Request
     {
         $remedy = new RouteRemedy('contact_edit', [], [
             Finding::error(AbstractRequiredFieldsChecker::CODE_FIELD_MISSING, ['path' => 'name']),
@@ -84,7 +98,7 @@ class GateFormTest extends KernelTestCase
         ]);
 
         return Request::create(
-            '/contact?' . http_build_query(GateHelper::buildRouteParameters($remedy, self::DESTINATION)),
+            '/contact?' . http_build_query(GateHelper::buildRouteParameters($remedy, $destination)),
             $method
         );
     }
