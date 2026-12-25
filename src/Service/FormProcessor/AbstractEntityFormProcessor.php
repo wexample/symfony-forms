@@ -19,6 +19,9 @@ use Wexample\SymfonyForms\Controller\FormController;
  * Sent in the background (`ajax`), the form posts to the entity's own submit
  * address, its id in it, and the entity is found again there by the form's
  * `data_class`: the page that drew the form is not the one receiving it.
+ *
+ * Whose entity it is, the processor says in `assertMayEdit()`: asked on every
+ * road a submission takes, before the form reads anything of it.
  */
 abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
 {
@@ -69,6 +72,15 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
         return $this->submitValues($this->findEntity($id), $values);
     }
 
+    public function submitValues(mixed $data, array $values): FormInterface
+    {
+        if (is_object($data)) {
+            $this->assertMayEdit($data);
+        }
+
+        return parent::submitValues($data, $values);
+    }
+
     public function handleSubmission(Request $request): FormInterface
     {
         $id = $request->attributes->get(self::ROUTE_PARAM_ID);
@@ -79,6 +91,33 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
         }
 
         return $this->handleSubmissionWithData($request, $this->findEntity((string) $id));
+    }
+
+    public function handleSubmissionWithData(
+        Request $request,
+        $data = null
+    ): FormInterface {
+        // The entity's own address and the page's post both end here.
+        if (is_object($data)) {
+            $this->assertMayEdit($data);
+        }
+
+        return parent::handleSubmissionWithData($request, $data);
+    }
+
+    /**
+     * Whether whoever asks may edit this entity — the one found by its id, or
+     * the one the page handed. Called before the form reads anything of the
+     * submission, whatever brought it: the entity's submit address, the post
+     * of the page that drew the form, a call made in code. To refuse, throw —
+     * a NotFoundHttpException where the entity is not to be known of.
+     *
+     * Nothing by default: a form any holder of the processor's roles may post
+     * for any entity of its kind. A processor whose entities belong to someone
+     * checks it here, and nowhere a road could miss.
+     */
+    protected function assertMayEdit(object $entity): void
+    {
     }
 
     /**
