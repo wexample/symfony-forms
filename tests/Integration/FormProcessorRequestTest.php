@@ -73,7 +73,7 @@ class FormProcessorRequestTest extends KernelTestCase
         $requestStack = new RequestStack();
         $requestStack->push($request);
 
-        return new class($container->get('form.factory'), $requestStack, $container->get('router')) extends ContactFormProcessor {
+        return new class ($container->get('form.factory'), $requestStack, $container->get('router')) extends ContactFormProcessor {
             public function posted(string $key): mixed
             {
                 return $this->getPostedRawData($key);

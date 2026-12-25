@@ -32,7 +32,7 @@ class EntityFormProcessorRefusedTest extends KernelTestCase
         self::bootKernel();
         $contact = new Contact();
         $container = self::getContainer();
-        $processor = new class($container->get('form.factory'), new RequestStack(), $container->get('router')) extends ContactFormProcessor {
+        $processor = new class ($container->get('form.factory'), new RequestStack(), $container->get('router')) extends ContactFormProcessor {
             public function onSubmitted(FormInterface $form)
             {
                 throw new RuntimeException('Not a draft any more.');

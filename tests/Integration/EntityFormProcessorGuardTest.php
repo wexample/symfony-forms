@@ -88,7 +88,7 @@ class EntityFormProcessorGuardTest extends KernelTestCase
 
         $container = self::getContainer();
         // A contact form whose contacts belong to someone: one of them is not the caller's.
-        $processor = new class($container->get('form.factory'), new RequestStack(), $container->get('router')) extends ContactFormProcessor {
+        $processor = new class ($container->get('form.factory'), new RequestStack(), $container->get('router')) extends ContactFormProcessor {
             public ?object $anothers = null;
 
             protected function assertMayEdit(object $entity): void
