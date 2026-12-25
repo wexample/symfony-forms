@@ -52,6 +52,27 @@ class ObjectChoicesTest extends KernelTestCase
 
         $this->assertSame('m', $form->get('size')->getData());
     }
+
+    public function testAListOfDecimalsKeepsEachOfItsChoices(): void
+    {
+        foreach ([SelectInputType::class, RadioInputType::class] as $type) {
+            $form = self::getContainer()->get('form.factory')
+                ->createBuilder(FormType::class)
+                ->add('rate', $type, ['choices' => [0.25, 0.5, 0.75], 'auto_translate_choices' => false])
+                ->getForm();
+
+            // A decimal used as a key is cut to its integer: the three would be one.
+            $this->assertSame(
+                [0.25, 0.5, 0.75],
+                array_values($form->get('rate')->getConfig()->getOption('choices')),
+                $type
+            );
+
+            $form->submit(['rate' => '0.5']);
+
+            $this->assertSame(0.5, $form->get('rate')->getData(), $type);
+        }
+    }
 }
 
 final class ObjectChoicesTestItem

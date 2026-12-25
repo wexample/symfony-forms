@@ -54,7 +54,9 @@ class SelectInputType extends \Symfony\Component\Form\AbstractType
 
             $map = [];
             foreach ($choices as $choice) {
-                $map[$choice] = $choice;
+                // A decimal is written out: as a key it would be cut to its
+                // integer, and 0.25, 0.5 and 0.75 be one choice.
+                $map[is_float($choice) ? (string) $choice : $choice] = $choice;
             }
 
             return $map;
