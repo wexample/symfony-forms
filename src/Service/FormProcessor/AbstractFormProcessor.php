@@ -206,7 +206,15 @@ abstract class AbstractFormProcessor implements ResetInterface
      */
     public function submitValues(mixed $data, array $values): FormInterface
     {
-        $form = $this->createForm($data, ['csrf_protection' => false]);
+        // The token is an option of the form only where the application
+        // protects its forms with one: named elsewhere, it would be refused.
+        $tokenIsAnOption = $this->formFactory
+            ->createBuilder(static::getFormClass())
+            ->getType()
+            ->getOptionsResolver()
+            ->isDefined('csrf_protection');
+
+        $form = $this->createForm($data, $tokenIsAnOption ? ['csrf_protection' => false] : []);
         $form->submit($values, false);
 
         $this->processSubmittedForm($form);
