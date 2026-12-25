@@ -66,13 +66,15 @@ class FormProcessorRequestSubscriber implements EventSubscriberInterface
                 ? $this->resolveFormData($config, $request)
                 : null;
 
-            if ($request->isMethod('POST')) {
-                // Refused as the page itself would be, before anything is
-                // saved: the firewall answers, a sign-in for a visitor.
-                if (! $this->accessGuard->mayProcess($processor) || ! $this->accessGuard->mayReachController($reflection)) {
-                    throw new AccessDeniedException('Access denied for form submission.');
-                }
+            $posted = $request->isMethod('POST');
 
+            // Refused as the page itself would be, before anything is saved:
+            // the firewall answers, a sign-in for a visitor.
+            if ($posted && ! $this->accessGuard->mayReachController($reflection)) {
+                throw new AccessDeniedException('Access denied for form submission.');
+            }
+
+            if ($posted && $this->accessGuard->mayProcess($processor)) {
                 $form = $hasFormDataResolver
                     ? $processor->handleSubmissionWithData($request, $formData)
                     : $processor->handleSubmission($request);
@@ -96,12 +98,33 @@ class FormProcessorRequestSubscriber implements EventSubscriberInterface
                 $form = $hasFormDataResolver
                     ? $processor->createForm($formData)
                     : $processor->createForm();
+
+                // A form whoever posts may not send is refused when it is the
+                // one sent. On a page holding another, it is built as on any
+                // other load: the roles asked are those of the form the
+                // request carries.
+                if ($posted && $this->isCarriedBy($form, $request)) {
+                    throw new AccessDeniedException('Access denied for form submission.');
+                }
             }
 
             $forms[$config->formArgumentName] = $form;
         }
 
         $request->attributes->set(self::REQUEST_FORMS_ATTRIBUTE, $forms);
+    }
+
+    /**
+     * Whether the request holds a submission of this form, looked for where
+     * the form itself reads it. A form without a name reads the whole body.
+     */
+    private function isCarriedBy(
+        FormInterface $form,
+        Request $request
+    ): bool {
+        $name = $form->getName();
+
+        return '' === $name || $request->request->has($name) || $request->files->has($name);
     }
 
     private function resolveFormData(
