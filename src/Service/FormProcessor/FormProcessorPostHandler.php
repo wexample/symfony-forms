@@ -6,6 +6,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Wexample\SymfonyHelpers\Helper\RequestHelper;
 
@@ -31,6 +32,13 @@ class FormProcessorPostHandler
 
         $this->assertHasAccess($formProcessor);
         $form = $formProcessor->handleSubmission($request);
+
+        // Nothing of the form was in the request — its fields sent under
+        // another name —, so nothing was processed: answering as for a saved
+        // form would say it was.
+        if (! $formProcessor->formIsSubmitted($form)) {
+            throw new BadRequestHttpException('No submission found for form name: ' . $formName);
+        }
 
         $response = $formProcessor->handleSubmissionResponseFromForm($form);
         if ($response) {
