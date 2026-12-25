@@ -8,6 +8,7 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Service\Attribute\Required;
+use Throwable;
 use Wexample\SymfonyForms\Controller\FormController;
 
 /**
@@ -141,6 +142,38 @@ abstract class AbstractEntityFormProcessor extends AbstractFormProcessor
         }
 
         return $entity;
+    }
+
+    protected function processSubmittedForm(FormInterface $form): void
+    {
+        try {
+            parent::processSubmittedForm($form);
+        } catch (Throwable $exception) {
+            $this->forgetSubmittedValues($form);
+
+            throw $exception;
+        }
+
+        if ($form->isSubmitted() && ! $form->isValid()) {
+            $this->forgetSubmittedValues($form);
+        }
+    }
+
+    /**
+     * A refused submission has already written its values on the entity the
+     * form is bound to. Left there, the next flush of the request — a line of
+     * history, a visit counted, the answer an agent's call is kept with —
+     * would save them with it: the entity is read again as the database has
+     * it. One never saved is not known of the entity manager, and has nothing
+     * to go back to.
+     */
+    private function forgetSubmittedValues(FormInterface $form): void
+    {
+        $entity = $form->getData();
+
+        if (is_object($entity) && $this->entityManager->isOpen() && $this->entityManager->contains($entity)) {
+            $this->entityManager->refresh($entity);
+        }
     }
 
     public function onValid(FormInterface $form): void
