@@ -4,7 +4,7 @@ domains: []
 git:
   publication_strategy: main_push
 global:
-  name: symfony_forms
+  name: symfony-forms
   type: app
   version: 26.0.3
 wex:
