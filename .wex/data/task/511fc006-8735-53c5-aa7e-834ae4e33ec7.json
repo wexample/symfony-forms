@@ -1,0 +1,9 @@
+{
+    "title": "Keep crawlers from indexing the form submit endpoints",
+    "status": "done",
+    "content": "Search Console of an application (`weeger.io`) lists `/_forms/submit/form-add_to_cart_form/entity/<id>`:\nGoogle finds the address in a form's `action`, opens it in GET, gets `405` with an HTML error\npage carrying `<meta name=\"robots\" content=\"noindex\">`. Not indexed, but only the HTML error\npage says so; the JSON answers of a POST say nothing.\n\n## Task\n\nAn `X-Robots-Tag: noindex` header on every response of the submit endpoints, the `405` of a GET\nincluded — thrown before any route matches, so recognised by path as well as by route name.\n\nNot robots.txt: a `Disallow` would hide the `405` and the `noindex` from the crawler, and an\naddress found through a link can then be listed \"indexed, though blocked by robots.txt\".\n\n## Done\n\n`src/EventSubscriber/FormRobotsResponseSubscriber.php` sets `X-Robots-Tag: noindex, nofollow`\non every response of the two submit routes, recognised by route name (any import prefix) and by\nthe `/_forms/` path (the `405` of a GET, which has no route). A header already set is left as it\nis. `FormController` gains `ROUTE_NAME_PREFIX` and `PATH_PREFIX`.\n\n`tests/Integration/FormRobotsResponseTest.php`: the `405` of a GET on both routes carries the\nheader, a POST too, any other address does not. Fails with the subscriber disabled. The fixture\nnow imports the forms routes and sets `disallow_search_engine_index: false` — a debug kernel\nsays `noindex` on everything, which hid the control case.\n\n`composer.lock` refreshed: it no longer matched `composer.json` (`wexample/symfony-security`\nmissing), so `composer install` refused to run.",
+    "author": "agent:main",
+    "date_created": "2026-10-27",
+    "date_updated": "2026-10-27",
+    "journal_id": "de41375cb7f5"
+}

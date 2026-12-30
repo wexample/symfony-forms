@@ -1,0 +1,9 @@
+{
+    "title": "A form handled by two processors must not fail the build",
+    "status": "done",
+    "content": "`FormProcessorRegistryPass` (commit `1ca588e`) refused any form claimed by two processors. Syrtis\n(`local/api`) does it on purpose: `ModelReplaceForm`, not ajax, posted to its own page, handled\nby `ModelReplaceFormProcessor` on one route and `ModelReplaceDeleteFormProcessor` on another,\neach picked by `#[EntityFormProcessor]` on its controller method. No lookup by name or by form\nclass is involved, so nothing is ambiguous — and its container no longer builds.\n\n## Task\n\nKeep the build error for a processor that cannot name its form class. Move the \"two processors\"\ncheck to the lookup: the registry keeps every processor of a form, and a lookup by name or by\nform class that lands on one with several throws, naming them — that form only, only when asked.\n\n## Done\n\n- `FormProcessorRegistryPass` keeps every processor of a form (`form → list of service ids`);\n  only a processor unable to name its form class still fails the build.\n- `FormProcessorRegistry::findByFormName()` / `findByFormClass()` throw\n  `Wexample\\SymfonyForms\\Exception\\AmbiguousFormProcessorException` for a form with several\n  processors, naming them and the two ways out — that form only, only when looked up.\n- Tests: the pass keeps both processors of a shared form; `tests/Unit/FormProcessorRegistryTest.php`\n  (one processor found, none for an unknown form, the shared one refused, the others untouched).\n  103 tests green.\n- Checked on Syrtis: `php bin/console cache:clear` in `api_local_symfony`, which mounts this\n  package from `vendor-dev`, succeeds again.",
+    "author": "agent:main",
+    "date_created": "2026-11-09",
+    "date_updated": "2026-11-09",
+    "journal_id": "0090cc494098"
+}
